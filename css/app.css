@@ -1278,3 +1278,19 @@ body:has(.tipf) .urgefab{display:none}
 .hgreet{padding-right:4px}
 .trow.done .check.dy,.trow .check.dy{background:none!important;border:0!important;box-shadow:none!important;width:34px;height:34px}
 .trow.done .check.dy svg{width:28px;height:28px}
+/* v1.51 chakra craving button */
+.urgefab.chakra{width:62px;height:62px;border:0;background:none;box-shadow:none;animation:none;border-radius:50%}
+.urgefab.chakra .chk-ring{position:absolute;inset:0;width:100%;height:100%;animation:cspin 24s linear infinite;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.urgefab.chakra .ufp{inset:11px;border:2px solid var(--enemy);background:var(--surface)}
+.urgefab.chakra.open .chk-ring{animation-duration:1.2s}
+.urgefab.chakra .ufx{inset:11px}
+@keyframes cspin{to{transform:rotate(360deg)}}
+.ufl .uarc{fill:none;stroke:#c9962e;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:.5;animation:ufdraw .45s ease-out forwards}
+.ufl path{stroke:#c9962e;opacity:.6}
+.ufc{position:absolute;width:50px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;color:var(--ink);opacity:0;transform:scale(.4);animation:ufpop2 .3s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:var(--d)}
+.ufi2{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1.5px solid color-mix(in srgb,var(--enemy) 45%,var(--line));color:var(--enemy);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.ufi2 svg{width:24px;height:24px}
+.ufc small{font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--surface);padding:0 5px;border-radius:6px}
+.ufc[data-ufk=more] .ufi2{border-style:dashed;color:var(--mute)}
+@keyframes ufpop2{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.urgefab.chakra .chk-ring{animation:none}.ufc{animation:none;opacity:1;transform:none}}

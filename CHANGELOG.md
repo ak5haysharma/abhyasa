@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.51.0 · 04.12.2026
+- Craving button is a spinning Sudarshana chakra; it opens into icon spokes.
+
 ## 1.50.0 · 04.12.2026
 - Home rework: your mentor's yatra on top, tasks are diyas you light, Library tab for stories, reward charms get their own symbols.
 
