@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.50.0 · 04.12.2026
+- Home rework: your mentor's yatra on top, tasks are diyas you light, Library tab for stories, reward charms get their own symbols.
+
 ## 1.49.0 · 25.11.2026
 - Nimbu-mirchi charm hangs at the top: 7 chillies for your last 7 days, a lemon for today.
 
