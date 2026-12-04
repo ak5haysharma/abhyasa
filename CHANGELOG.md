@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.53.0 · 04.12.2026
+- Hero: the life you are building shows as symbols around your hero. Partner path: Ardhanari, your half and theirs.
+
 ## 1.52.0 · 04.12.2026
 - Skill tree grows as a banyan. Paths tab is a simple portrait grid.
 

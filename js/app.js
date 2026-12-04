@@ -1,5 +1,5 @@
 /* Abhyasa app logic. Content lives in js/content.js. */
-const APP_VERSION="1.52.0";   // bump with tools/bump_version.py for every release
+const APP_VERSION="1.53.0";   // bump with tools/bump_version.py for every release
 const SCHEMA=2;              // bump when the saved data shape changes, and add a step to migrate()
 /* ================= icons ================= */
 const ICO={
@@ -930,11 +930,30 @@ function identSheet(pid){const P=PATHS[pid],g=CHAR[pid],sug=IDLINES[g]||[];IDX=I
  <div class="idbox"><span>I am becoming</span><input id="idin" class="name" maxlength="90" value="${esc(IDX.v)}" placeholder="${esc(sug[0]||"…")}" style="font-size:16px"></div>
  <div class="qlabel">Ideas from ${P.hero}</div><div class="mlist">${sug.map((t,i)=>`<button class="idsug${IDX.v===t?" on":""}" data-idsug="${i}">I am becoming ${t}.</button>`).join("")}</div>
  <div class="row" style="margin-top:14px">${idOf(pid)?`<button class="cta alt" data-idclear="1">Remove</button>`:""}<button class="cta" data-idsave="1">Save</button></div>`)}
+// ---- hero aura: the life you are building, as symbols around your hero (v1.53) ----
+function heroAura(st){const ps=sel(),n=ps.length;const meds=ps.map((p,i)=>{const a=Math.PI*(1.08+.84*(n<2?.5:i/(n-1))),x=50+47*Math.cos(a),y=47+44*Math.sin(a)+(Math.abs(Math.cos(a))>.8?14:0),has=!!idOf(p);
+  return `<button class="aum${has?" on":""}" data-idshow="${p}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${PATHS[p].c}" aria-label="${PATHS[p].name}: ${has?`I am becoming ${esc(idOf(p))}`:"add who you are becoming"}">${medalA(p,"xs")}${has?"":`<i>+</i>`}</button>`}).join("");
+ return `<div class="aura">${meds}<button class="avbtn" data-herosheet="1" aria-label="Open your hero and gear">${avatar(st)}</button></div>`}
+function idShow(p){const P=PATHS[p];if(!idOf(p)){IDX=null;identSheet(p);return}
+ sheet(P.c,`<div class="idshow">${medalA(p,"md")}<small>${P.name} · with ${P.hero}</small><p>I am becoming <b>${esc(idOf(p))}</b>.</p></div><button class="cta alt" style="width:100%" data-ident="${p}">Change</button>`)}
+const PSKIN=[["#c48459","#a0663f"],["#a86b43","#86512f"],["#8a5533","#6b3f24"],["#dcae84","#b98a62"]],PCLOTH=["#b8323c","#2f6e8f","#7a3f8f","#c9962e","#3d8b37"];
+function pLook(){const P=S.partner||{};const sk=PSKIN[P.sk||0];return{sk:sk[0],skd:sk[1],cloth:PCLOTH[P.cl||0],fem:P.st!=="m"}}
+function ardhaSvg(st){const me=avatar(st,undefined,null,true),pin=avatar(0,{},pLook(),true);
+ return `<svg viewBox="-10 -10 220 250" aria-hidden="true"><defs><clipPath id="ardL"><rect x="-10" y="-10" width="110" height="250"/></clipPath><clipPath id="ardR"><rect x="100" y="-10" width="110" height="250"/></clipPath></defs><g clip-path="url(#ardL)">${me}</g><g clip-path="url(#ardR)">${pin}</g><path d="M100 0 V232" stroke="${GOLD}" stroke-width="1.4" stroke-dasharray="2 4" opacity=".7"/></svg>`}
+function ardhaCard(st){if(!sel().includes("love"))return"";const P=S.partner;
+ return `<button class="ardc" data-partner="1"><span class="ardf">${ardhaSvg(st)}</span><span class="ardt"><small>Ardhanari · two halves, one whole</small><b>You${P&&P.n?` and ${esc(P.n)}`:" and your partner"}</b><span>${P?"Tap to change their look":"Tap to design your partner’s half"}</span></span></button>`}
+function partnerSheet(){const P=S.partner||(S.partner={n:"",st:"f",sk:0,cl:0});
+ sheet(PATHS.love.c,`<div class="kick">Ardhanari</div><div class="ardbig">${ardhaSvg(stage())}</div><p class="sub" style="text-align:center">Shiva and Parvati as one body: half and half, equal and whole.</p>
+ <label class="qlabel">Their name</label><input class="name" id="pname" maxlength="24" value="${esc(P.n||"")}" placeholder="Name" style="font-size:16px">
+ <label class="qlabel">Style</label><div class="cchips">${[["f","Sari"],["m","Kurta"]].map(([k,l])=>`<button class="chip" data-pset="st:${k}" aria-pressed="${(P.st||"f")===k}">${l}</button>`).join("")}</div>
+ <label class="qlabel">Skin</label><div class="cchips">${PSKIN.map((c,i)=>`<button class="sw" data-pset="sk:${i}" aria-pressed="${(P.sk||0)===i}" style="background:${c[0]}" aria-label="Skin tone ${i+1}"></button>`).join("")}</div>
+ <label class="qlabel">Colour</label><div class="cchips">${PCLOTH.map((c,i)=>`<button class="sw" data-pset="cl:${i}" aria-pressed="${(P.cl||0)===i}" style="background:${c}" aria-label="Colour ${i+1}"></button>`).join("")}</div>
+ <button class="cta" style="width:100%;margin-top:14px" data-pdone="1">Done</button>`)}
 function lifeCard(){const ps=sel(),L=ps.filter(idOf);
  const pv=(S.pvals||[]);
  return `<div class="lifec"><div class="kick" style="color:var(--gold)">The life I’m building</div>
- ${L.length?`<ul class="lifel">${L.map(p=>`<li style="--c:${PATHS[p].c}">${medalA(p,"xs")}<span>I am becoming ${esc(idOf(p))}.</span></li>`).join("")}</ul>`:`<p class="sub">Add an “I am becoming…” line to your paths, and your life card appears here.</p>`}
- ${ps.filter(p=>!idOf(p)).length?`<div class="cchips" style="margin:8px 0 0">${ps.filter(p=>!idOf(p)).map(p=>`<button class="chip" data-ident="${p}">+ ${PATHS[p].name}</button>`).join("")}</div>`:""}
+ <p class="sub" style="margin:2px 0 0">${L.length?`${L.length} of ${ps.length} paths have a “who I am becoming”. Tap a symbol around your hero.`:`Tap a symbol around your hero to write who you are becoming.`}</p>
+
  <p class="lifew">Walking with ${ps.map(p=>PATHS[p].hero).join(", ")}</p>
  <div class="lifep"><small>In a partner I value <span class="mute">· private unless you share it</span></small>${pv.length?`<b>${pv.map(esc).join(" · ")}</b>`:`<span class="mute">Not set</span>`}<button class="mini" data-pvals="1">${pv.length?"Edit":"Add"}</button></div>
  ${L.length?`<button class="cta alt" style="width:100%;margin-top:10px" data-lifeshare="1">Share my life card</button>`:""}</div>`}
@@ -1360,10 +1379,10 @@ function gearSvg(id,c){const{sh,O,O2,hx,hy,lx}=c,ln=(x1,y1,x2,y2,col,w)=>`<line 
  case "halo":return `<circle cx="100" cy="66" r="62" fill="${GOLD}" ${O}/><circle cx="100" cy="66" r="50" fill="var(--surface)" ${O}/>`;
  case "rays":{let s="";for(let i=0;i<24;i++){const a=i*15*Math.PI/180,r1=60,r2=74;s+=`<path d="M${100+r1*Math.cos(a-.11)} ${66+r1*Math.sin(a-.11)} L${100+r2*Math.cos(a)} ${66+r2*Math.sin(a)} L${100+r1*Math.cos(a+.11)} ${66+r1*Math.sin(a+.11)}Z" fill="${RED}" ${O2}/>`}return s+gearSvg("halo",c)}}
  return ""}
-function avatar(st,only){
+function avatar(st,only,LK,RAW){
  const pr=k=>S.prog[k]?S.prog[k].m:0,G=only||Object.fromEntries(SLOTS.map(([k])=>[k,gearOn(k)]));
- const sk="#c48459",skd="#a0663f",sh=24+Math.min(5,pr("body"))*1.6;
- const dhoti=st>=1?"#f3ead6":"#d8d1c2",O=`stroke="${K}" stroke-width="3" stroke-linejoin="round"`,O2=`stroke="${K}" stroke-width="2"`;
+ const sk=LK?LK.sk:"#c48459",skd=LK?LK.skd:"#a0663f",sh=24+Math.min(5,LK?2:pr("body"))*1.6;
+ const dhoti=LK?LK.cloth:st>=1?"#f3ead6":"#d8d1c2",O=`stroke="${K}" stroke-width="3" stroke-linejoin="round"`,O2=`stroke="${K}" stroke-width="2"`;
  const c={sh,O,O2,hx:100+sh+6,hy:151,lx:100-sh-6},I=k=>G[k]?gearSvg(G[k],c):"";
  let s=I("aura");
  s+=`<ellipse cx="100" cy="226" rx="58" ry="7" fill="${K}" opacity=".18"/>`;
@@ -1375,16 +1394,19 @@ function avatar(st,only){
  const arm=a=>`<path d="${a}" stroke="${K}" stroke-width="16" stroke-linecap="round" fill="none"/><path d="${a}" stroke="${sk}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
  s+=arm(`M${100-sh} 88 Q${100-sh-13} 116 ${100-sh-6} 150`)+arm(`M${100+sh} 88 Q${100+sh+13} 116 ${100+sh+6} 150`);
  s+=`<path d="M${100-sh} 84 Q100 76 ${100+sh} 84 L${100+sh-8} 130 L${100-sh+8} 130 Z" fill="${sk}" ${O}/>`;
- s+=`<rect x="94" y="66" width="12" height="18" rx="3" fill="${skd}" ${O}/>`+inkLayer(sh);
- if(st>=1)s+=`<path d="M${100-sh+5} 84 L${100+sh-7} 128" stroke="${K}" stroke-width="13" stroke-linecap="round"/><path d="M${100-sh+5} 84 L${100+sh-7} 128" stroke="${RED}" stroke-width="8" stroke-linecap="round"/>`;
+ s+=`<rect x="94" y="66" width="12" height="18" rx="3" fill="${skd}" ${O}/>`+(LK?"":inkLayer(sh));
+ if(LK&&LK.fem)s+=`<path d="M${100+sh-4} 84 Q${100-sh+10} 104 ${100-sh+2} 132 L${100-sh+14} 132 Q${100+2} 108 ${100+sh+2} 92Z" fill="${LK.cloth}" ${O}/><path d="M${100+sh-2} 90 Q${100} 108 ${100-sh+8} 128" stroke="${GOLD}" stroke-width="2.5" fill="none"/>`;
+ else if(st>=1)s+=`<path d="M${100-sh+5} 84 L${100+sh-7} 128" stroke="${K}" stroke-width="13" stroke-linecap="round"/><path d="M${100-sh+5} 84 L${100+sh-7} 128" stroke="${RED}" stroke-width="8" stroke-linecap="round"/>`;
  s+=I("waist")+I("arms")+I("neck");
  s+=`<circle cx="100" cy="54" r="19" fill="${sk}" ${O}/>`;
- s+=st>=1?`<path d="M81 52 Q82 33 100 33 Q118 33 119 52 Q112 42 100 42 Q88 42 81 52Z" fill="${K}"/><circle cx="100" cy="29" r="${st>=3?9:7}" fill="${K}"/>`:`<path d="M81 52 Q82 34 100 34 Q118 34 119 52 Q110 44 100 45 Q90 44 81 52Z" fill="${K}"/>`;
+ s+=LK&&LK.fem?`<path d="M80 56 Q79 32 100 32 Q121 32 120 56 Q113 42 100 42 Q87 42 80 56Z" fill="${K}"/><circle cx="100" cy="28" r="8" fill="${K}"/><path d="M118 50 Q126 80 120 112" stroke="${K}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="100" cy="47" r="2.2" fill="${RED}"/>`:st>=1?`<path d="M81 52 Q82 33 100 33 Q118 33 119 52 Q112 42 100 42 Q88 42 81 52Z" fill="${K}"/><circle cx="100" cy="29" r="${st>=3?9:7}" fill="${K}"/>`:`<path d="M81 52 Q82 34 100 34 Q118 34 119 52 Q110 44 100 45 Q90 44 81 52Z" fill="${K}"/>`;
  s+=`<path d="M91 56 q3 2.5 6 0M103 56 q3 2.5 6 0" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
  if(st>=2)s+=`<path d="M100 40 v8" stroke="${st>=4?RED:GOLD}" stroke-width="3" stroke-linecap="round"/>`;
  s+=I("head");
  s+=`<circle cx="${100-sh-6}" cy="151" r="6" fill="${sk}" ${O}/><circle cx="${100+sh+6}" cy="151" r="6" fill="${sk}" ${O}/>`;
  s+=I("hand")+I("comp");
+ if(LK&&LK.fem)s+=`<path d="M${100-sh-11} 140 h10M${100+sh+1} 140 h10" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>`;
+ if(RAW)return s;
  return `<svg viewBox="-10 -10 220 250" role="img" aria-label="Your hero at rank ${RANKS[st][0]}">${s}</svg>`;
 }
 function itemIcon(id){const c={sh:28,O:`stroke="${K}" stroke-width="3"`,O2:`stroke="${K}" stroke-width="2"`,hx:134,hy:151,lx:66};const g=GEAR.find(x=>x[0]===id);
@@ -1886,9 +1908,9 @@ function heatmap(){const t=td(),start=addD(monOf(t),-28),cells=[];for(let i=0;i<
  return `<div class="cardx"><div class="cx-h"><b>Last 5 weeks</b><small>${act} active days</small></div><div class="hm-l">${["M","T","W","T","F","S","S"].map(x=>`<small>${x}</small>`).join("")}</div><div class="hm">${cells.join("")}</div><div class="hm-k"><small>Less</small><i class="h0"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><small>More</small></div></div>`}
 function heroView(){let sg=segOf("hero","hero");if(sg==="more")sg="hero";let body="";
  const st=stage(),n=sel().length,need=(st+1)*n-msTotal(),pct=st>=5?100:Math.round((msTotal()-st*n)/n*100);
- if(sg==="hero")body=`<div class="stage"><button class="avbtn" data-herosheet="1" aria-label="Open your hero and gear">${avatar(st)}<span class="avtap">Tap to see your gear</span></button><button class="zfab" data-zoom="1" aria-label="Zoom into your hero">${ic("zoom")}</button>${(()=>{const i=lifeRank(),t=allTrials(),nx=ARC_GATE[i+1],nd=i>=6?0:nx-t,pc=i>=6?100:Math.round((t-ARC_GATE[i])/(nx-ARC_GATE[i])*100);const sa=stAvail(),sc=SS().cur;return `<div class="rank">${ARC_RANK[i][0]}<span class="dev">${ARC_RANK[i][1]}</span><small class="rankEn">${EN[ARC_RANK[i][0]]} · ${t} trial${t===1?"":"s"} passed</small></div>
+ if(sg==="hero")body=`<div class="stage">${heroAura(st)}<button class="zfab" data-zoom="1" aria-label="Zoom into your hero">${ic("zoom")}</button>${(()=>{const i=lifeRank(),t=allTrials(),nx=ARC_GATE[i+1],nd=i>=6?0:nx-t,pc=i>=6?100:Math.round((t-ARC_GATE[i])/(nx-ARC_GATE[i])*100);const sa=stAvail(),sc=SS().cur;return `<div class="rank">${ARC_RANK[i][0]}<span class="dev">${ARC_RANK[i][1]}</span><small class="rankEn">${EN[ARC_RANK[i][0]]} · ${t} trial${t===1?"":"s"} passed</small></div>
   <div class="track"><i style="width:${STORY_ON&&(sc||sa>=0)?100:Math.max(0,Math.min(100,pc))}%"></i></div><small>${i>=6?"The highest title":STORY_ON&&sc?`Story trial in progress: ${STRIALS[sc.i].n}`:STORY_ON&&sa>=0?`Your story trial is ready: ${STRIALS[sa].n}`:`${Math.max(0,nd)} more path trial${nd===1?"":"s"} to become ${ARC_RANK[i+1][0]}`}</small>`})()}</div>
-  ${lifeCard()}<div class="stat3" style="margin-top:12px"><button class="stat" data-streak="1"><b>${S.streak}</b><small>Day streak</small></button><div class="stat"><b>${S.goal}</b><small>Streak goal</small></div><div class="stat"><b>${S.best}</b><small>Best streak</small></div></div>
+  ${ardhaCard(st)}${lifeCard()}<div class="stat3" style="margin-top:12px"><button class="stat" data-streak="1"><b>${S.streak}</b><small>Day streak</small></button><div class="stat"><b>${S.goal}</b><small>Streak goal</small></div><div class="stat"><b>${S.best}</b><small>Best streak</small></div></div>
   <div class="cardx" style="margin-top:12px"><div class="cx-h"><b>Balance</b><small>Strongest path per realm</small></div>${realmWheel()}</div>`;
  if(sg==="stats"){const closed=Object.values(S.days).filter(x=>x.mood).length;body=`${weekChart()}${heatmap()}<div class="stat3"><div class="stat"><b>${S.total}</b><small>Total growth</small></div><div class="stat"><b>${msTotal()}</b><small>Trials passed</small></div><div class="stat"><b>${closed}</b><small>Days closed</small></div></div>
   <div class="block"><h2>Weekly reviews</h2>${reviewHistory()}</div><div class="block"><h2>What Abhyasa has learned</h2>${learnedView()}</div>`}
@@ -2015,7 +2037,7 @@ let lastTouchEnd=0;document.addEventListener("touchend",e=>{const n=Date.now();i
 /* ================= events ================= */
 let resetArm=0;
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-rings],[data-charm],[data-evo],[data-ufk],[data-ufx],[data-evq],[data-katha],[data-mvcal],[data-urge],[data-urgek],[data-urgeend],[data-mv],[data-mvto],[data-cday],[data-cmon],[data-slot],[data-fch],[data-remind],[data-rm],[data-rmgo],[data-say],[data-listen],[data-rest],[data-rday],[data-rwhy],[data-rsave],[data-cbgo],[data-enpick],[data-enp],[data-ensave],[data-enemy],[data-rven],[data-settings],[data-zoom],[data-zm],[data-tips-on],[data-noop],[data-oq],[data-oqx],[data-omsel],[data-odone],[data-oday],[data-otag],[data-osave],[data-olore],[data-tf],[data-fit],[data-flife],[data-fbusy],[data-fkit],[data-fsave],[data-qlife],[data-qbusy],[data-ident],[data-idsug],[data-idsave],[data-idclear],[data-pvals],[data-pv],[data-pvshare],[data-pvsave],[data-lifeshare],[data-rvid],[data-inktog],[data-mentor],[data-msel],[data-qmentor],[data-daypick],[data-dp],[data-dp-ok],[data-dp-auto],[data-st],[data-herosheet],[data-gear],[data-epic],[data-epic-setup],[data-ep],[data-feedback],[data-fbk],[data-fbsend],[data-cer],[data-learn],[data-pack],[data-who],[data-gloss],[data-focus],[data-fm],[data-x],[data-ex],[data-seg],[data-seg-go],[data-task],[data-checkin],[data-pdetail],[data-focus-manage],[data-review],[data-worth],[data-rvfocus],[data-rvfoe],[data-rvdone],[data-qlore],[data-intro],[data-tip],[data-tips-off],[data-lore],[data-calmode],[data-why],[data-other],[data-oth],[data-oth-go],[data-unnever],[data-uncustom],[data-pathsheet],[data-path-add],[data-path-pause],[data-nudge-act],[data-nudge-x],[data-pnext],[data-pprev],[data-streak],[data-goal],[data-eve],[data-mood],[data-eve-close],[data-chap],[data-today-cal],[data-fest],[data-time-cycle],[data-qgoal],[data-ring],[data-story],[data-snext],[data-sprev],[data-guide-next],[data-person],[data-talk],[data-close],[data-view],[data-time],[data-done],[data-swap],[data-open],[data-ci],[data-tgo],[data-treset],[data-tadj],[data-ttap],[data-trial],[data-trial-info],[data-pass],[data-skill],[data-syn],[data-tree-open],[data-act],[data-q],[data-qpath],[data-qrealm],[data-qlvl],[data-qtag],[data-qtime],[data-qkit],[data-qday]");
+ const t=e.target.closest("[data-idshow],[data-partner],[data-pset],[data-pdone],[data-rings],[data-charm],[data-evo],[data-ufk],[data-ufx],[data-evq],[data-katha],[data-mvcal],[data-urge],[data-urgek],[data-urgeend],[data-mv],[data-mvto],[data-cday],[data-cmon],[data-slot],[data-fch],[data-remind],[data-rm],[data-rmgo],[data-say],[data-listen],[data-rest],[data-rday],[data-rwhy],[data-rsave],[data-cbgo],[data-enpick],[data-enp],[data-ensave],[data-enemy],[data-rven],[data-settings],[data-zoom],[data-zm],[data-tips-on],[data-noop],[data-oq],[data-oqx],[data-omsel],[data-odone],[data-oday],[data-otag],[data-osave],[data-olore],[data-tf],[data-fit],[data-flife],[data-fbusy],[data-fkit],[data-fsave],[data-qlife],[data-qbusy],[data-ident],[data-idsug],[data-idsave],[data-idclear],[data-pvals],[data-pv],[data-pvshare],[data-pvsave],[data-lifeshare],[data-rvid],[data-inktog],[data-mentor],[data-msel],[data-qmentor],[data-daypick],[data-dp],[data-dp-ok],[data-dp-auto],[data-st],[data-herosheet],[data-gear],[data-epic],[data-epic-setup],[data-ep],[data-feedback],[data-fbk],[data-fbsend],[data-cer],[data-learn],[data-pack],[data-who],[data-gloss],[data-focus],[data-fm],[data-x],[data-ex],[data-seg],[data-seg-go],[data-task],[data-checkin],[data-pdetail],[data-focus-manage],[data-review],[data-worth],[data-rvfocus],[data-rvfoe],[data-rvdone],[data-qlore],[data-intro],[data-tip],[data-tips-off],[data-lore],[data-calmode],[data-why],[data-other],[data-oth],[data-oth-go],[data-unnever],[data-uncustom],[data-pathsheet],[data-path-add],[data-path-pause],[data-nudge-act],[data-nudge-x],[data-pnext],[data-pprev],[data-streak],[data-goal],[data-eve],[data-mood],[data-eve-close],[data-chap],[data-today-cal],[data-fest],[data-time-cycle],[data-qgoal],[data-ring],[data-story],[data-snext],[data-sprev],[data-guide-next],[data-person],[data-talk],[data-close],[data-view],[data-time],[data-done],[data-swap],[data-open],[data-ci],[data-tgo],[data-treset],[data-tadj],[data-ttap],[data-trial],[data-trial-info],[data-pass],[data-skill],[data-syn],[data-tree-open],[data-act],[data-q],[data-qpath],[data-qrealm],[data-qlvl],[data-qtag],[data-qtime],[data-qkit],[data-qday]");
  if(!t)return;const d=t.dataset;
  if(d.close!==undefined){if(t.classList.contains("scrim")&&e.target!==t)return;closeLayer();return}
  if(d.view){exClose();fmClose();stopTool();OPEN=null;S.view=d.view;render();window.scrollTo(0,0);return}
@@ -2078,6 +2100,10 @@ document.addEventListener("click",e=>{
  if(d.qlife){const[k,v]=d.qlife.split(":");Q.life[k]=Q.life[k]===v?"":v;quiz();return}
  if(d.qbusy){const v=+d.qbusy;Q.life.busy=Q.life.busy.includes(v)?Q.life.busy.filter(x=>x!==v):[...Q.life.busy,v];quiz();return}
  if(d.ident){IDX=null;identSheet(d.ident);return}
+ if(d.idshow){idShow(d.idshow);return}
+ if(d.partner){partnerSheet();return}
+ if(d.pset){const[k,v]=d.pset.split(":");const nm=$("#pname");S.partner.n=nm?nm.value.trim().slice(0,24):S.partner.n;S.partner[k]=k==="st"?v:+v;save();partnerSheet();return}
+ if(d.pdone){const nm=$("#pname");if(nm)S.partner.n=nm.value.trim().slice(0,24);save();closeLayer();render();return}
  if(d.idsug!==undefined){const g=CHAR[IDX.pid];IDX.v=(IDLINES[g]||[])[+d.idsug]||"";identSheet(IDX.pid);return}
  if(d.idsave){const v=(($("#idin")||{}).value||"").trim().replace(/^I am becoming\s*/i,"").replace(/\.$/,"");S.ident=S.ident||{};if(v){S.ident[IDX.pid]=v.slice(0,90);onbDone("ident")}else delete S.ident[IDX.pid];const p=IDX.pid;IDX=null;save();closeLayer();render();toast(v?`Your inner ${PATHS[p].hero} heard you`:"Line removed");return}
  if(d.idclear){S.ident=S.ident||{};delete S.ident[IDX.pid];IDX=null;save();closeLayer();render();return}
