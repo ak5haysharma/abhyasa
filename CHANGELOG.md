@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.54.0 · 04.12.2026
+- Home: one journey card with Close day, Feeling, Stories, Rest day. Meditating hero under the banyan; bridges grow into root pillars. Partner section. Wear up to 4 charms.
+
 ## 1.53.0 · 04.12.2026
 - Hero: the life you are building shows as symbols around your hero. Partner path: Ardhanari, your half and theirs.
 

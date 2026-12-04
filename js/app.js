@@ -1,5 +1,5 @@
 /* Abhyasa app logic. Content lives in js/content.js. */
-const APP_VERSION="1.53.0";   // bump with tools/bump_version.py for every release
+const APP_VERSION="1.54.0";   // bump with tools/bump_version.py for every release
 const SCHEMA=2;              // bump when the saved data shape changes, and add a step to migrate()
 /* ================= icons ================= */
 const ICO={
@@ -949,6 +949,20 @@ function partnerSheet(){const P=S.partner||(S.partner={n:"",st:"f",sk:0,cl:0});
  <label class="qlabel">Skin</label><div class="cchips">${PSKIN.map((c,i)=>`<button class="sw" data-pset="sk:${i}" aria-pressed="${(P.sk||0)===i}" style="background:${c[0]}" aria-label="Skin tone ${i+1}"></button>`).join("")}</div>
  <label class="qlabel">Colour</label><div class="cchips">${PCLOTH.map((c,i)=>`<button class="sw" data-pset="cl:${i}" aria-pressed="${(P.cl||0)===i}" style="background:${c}" aria-label="Colour ${i+1}"></button>`).join("")}</div>
  <button class="cta" style="width:100%;margin-top:14px" data-pdone="1">Done</button>`)}
+// ---- partner: how all your practice prepares this part of life (v1.54) ----
+const PQUAL={body:"Vitality",flex:"Ease",bonds:"Family values",love:"Attention",learn:"Curiosity",focus:"Purpose",music:"Joy",calm:"Patience",friend:"Kindness",money:"Stability",courage:"Courage",wisdom:"Wisdom",making:"Care",art:"Expression",gratitude:"Gratitude"};
+function pathFrac(p){const pr=S.prog[p];if(!pr)return 0;const m=Math.min(5,pr.m);return m>=5?1:(m+Math.min(1,pr.xp/NEED[m]))/5}
+function partnerView(st){const P=S.partner||{},mode=P.mode||"look",ps=sel(),rd=ps.length?ps.reduce((a,p)=>a+pathFrac(p),0)/ps.length:0,pct=Math.round(rd*100);
+ const wk=S.log.filter(l=>l.pid==="love"&&diff(l.d,td())<7).length,lv=sel().includes("love");
+ const half=mode==="look"?`<g opacity="${(.18+rd*.82).toFixed(2)}" style="filter:grayscale(${(1-rd).toFixed(2)})">`:"<g>";
+ const fig=ardhaSvg(st).replace('<g clip-path="url(#ardR)">',`<g clip-path="url(#ardR)">${half}`).replace('</g><path d="M100 0 V232"','</g></g><path d="M100 0 V232"');
+ return `<div class="pmode segc" role="tablist"><button role="tab" data-pmode="look" aria-selected="${mode==="look"}">Looking</button><button role="tab" data-pmode="with" aria-selected="${mode==="with"}">With a partner</button></div>
+ <div class="pstage"><div class="pfig">${fig}</div><div class="pring"><b>${pct}%</b><small>${mode==="look"?"ready to meet them":"growing together"}</small></div></div>
+ <p class="pline">${mode==="look"?"Their half grows clearer as you grow. Every path you practise adds something you will bring.":"Each path you practise adds something to the life you share."}</p>
+ <div class="block" style="margin-top:6px"><h2>What you bring</h2><div class="pqs">${ps.map(p=>{const f=pathFrac(p);return `<div class="pq" style="--c:${PATHS[p].c}">${medalA(p,"xs")}<span><b>${PQUAL[p]||PATHS[p].name}</b><small>${PATHS[p].name.split(" ")[0]}</small></span><span class="pqb"><i style="width:${Math.round(f*100)}%"></i></span></div>`}).join("")}</div></div>
+ <div class="stat3"><div class="stat"><b>${lv?Math.min(5,S.prog.love.m):"–"}</b><small>Partner skills</small></div><div class="stat"><b>${wk}</b><small>Partner tasks this week</small></div><div class="stat"><b>${ps.length}</b><small>Paths feeding this</small></div></div>
+ ${lv?"":`<button class="cta alt" style="width:100%;margin-top:12px" data-focus-manage="1">Add the Partner and love path</button>`}
+ <button class="cta alt" style="width:100%;margin-top:10px" data-partner="1">${mode==="look"?"Imagine them: name and look":"Their name and look"}</button>`}
 function lifeCard(){const ps=sel(),L=ps.filter(idOf);
  const pv=(S.pvals||[]);
  return `<div class="lifec"><div class="kick" style="color:var(--gold)">The life I’m building</div>
@@ -1244,7 +1258,7 @@ function nmSvg(big){const D=charmDays(),lem=!!(S.days[td()]&&S.days[td()].a),sc=
 function charm(){const n=charmDays().filter(Boolean).length;return `<button class="nmc" data-charm="1" aria-label="Nimbu-mirchi: ${n} of the last 7 days kept">${nmSvg()}</button>`}
 function charmSheet(){const D=charmDays(),n=D.filter(Boolean).length,lem=!!(S.days[td()]&&S.days[td()].a),wk=urgeL().filter(x=>x.r==="won"&&diff(x.d,td())<7).length;
  const msg=n>=6?"Fresh and green. Your week is well guarded.":n>=3?"Some chillies are drying. One task today keeps the next one green.":"The charm is drying out. Start small: one task today brings it back to life.";
- sheet("var(--gold)",`<div class="kick">Nimbu-mirchi</div><div class="nmbig">${nmSvg(true)}</div><h2 style="text-align:center">${n} of the last 7 days kept</h2><p class="sub" style="text-align:center">${msg}</p>
+ sheet("var(--gold)",`<div class="kick">Lemon and chilli charm · nimbu-mirchi</div><div class="nmbig">${nmSvg(true)}</div><h2 style="text-align:center">${n} of the last 7 days kept</h2><p class="sub" style="text-align:center">${msg}</p>
  <div class="nmdays">${D.map((ok,i)=>{const d=addD(td(),i-7);return `<span class="${ok?"on":""}"><i></i><small>${new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2)}</small></span>`}).join("")}<span class="lem ${lem?"on":""}"><i></i><small>Today</small></span></div>
  <div class="box"><small>How it works</small>Each chilli is one of the last 7 days: green if you practised, dry if not. The lemon is today: it turns bright yellow with your first task.${wk?`<br>Cravings held this week: <b>${wk}</b>. The charm keeps the inner enemies at the door.`:""}</div>
  <p class="sub" style="font-size:12px;text-align:center">Many Indian homes hang a lemon and seven chillies at the door to keep away nazar, the evil eye.</p>`)}
@@ -1255,11 +1269,11 @@ function yatraStrip(){const pid=companionPid(),t=td();if(!pid)return pathRings()
  const diyas=items.map((_,i)=>{const x=dx(i),y=Y(x),lit=i<dn;return `<g transform="translate(${x.toFixed(1)} ${(y-2).toFixed(1)})"><path d="M-7 2h14c-1 4-4 5-7 5s-6-1-7-5z" style="fill:${lit?"#b8862f":"color-mix(in srgb,var(--c) 35%,var(--line))"}"/>${lit?`<path class="yfl" d="M0-9c2.6 3.4 2.6 6 0 8.6-2.6-2.6-2.6-5.2 0-8.6z" fill="#f0a430"/>`:""}</g>`}).join("");
  const w=sel().map(nextTrial).filter(Boolean).sort((a,b)=>a.n-b.n)[0];
  const mins=sel().reduce((a,p)=>{const m=todayMins(p);return[a[0]+m.done,a[1]+m.plan]},[0,0]);
- return `<button class="yatra" data-rings="1" style="--c:${P.c}" aria-label="${PEOPLE[g].n}'s journey to ${C.dest}. ${dn} of ${n} tasks done. Open today's paths">
- <span class="yh"><b>${PEOPLE[g].n}’s yatra</b><span>${ic("trial")} ${C.dest}</span></span>
+ return `<div class="yatraw" style="--c:${P.c}"><button class="yatra" data-rings="1" style="--c:${P.c}" aria-label="${PEOPLE[g].n}'s journey to ${C.dest}. ${dn} of ${n} tasks done. Open today's paths">
+ <span class="yh"><b>${PEOPLE[g].n}’s journey</b><span>${ic("trial")} ${C.dest}</span></span>
  <span class="ymap"><svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="#b8862f" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${diyas}<path d="M281 ${(Y(284)-1).toFixed(1)}l7-15 7 15z" fill="var(--c)" opacity=".85"/><circle cx="288" cy="${(Y(284)-18).toFixed(1)}" r="2.2" fill="#f0a430"/></svg>
  <span class="ywalk" style="left:${(cur/300*100).toFixed(1)}%;top:${(cy/64*100).toFixed(1)}%">${portraitMini(g)}</span></span>
- <span class="yf"><span><b>${dn}</b> of ${n} diyas lit · ${mins[0]}/${mins[1]} min</span>${w?`<span class="ynx">${w.n?`${PATHS[w.pid].name.split(" ")[0]} trial in ${w.n}`:`${PATHS[w.pid].name.split(" ")[0]} trial ready`}</span>`:""}</span></button>`}
+ <span class="yf"><span><b>${dn}</b> of ${n} lamps lit · ${mins[0]}/${mins[1]} min</span>${w?`<span class="ynx">${w.n?`${PATHS[w.pid].name.split(" ")[0]} trial in ${w.n}`:`${PATHS[w.pid].name.split(" ")[0]} trial ready`}</span>`:""}</span></button>${dock()}</div>`}
 function ringsSheet(){sheet("var(--gold)",`<div class="kick">Today by path</div>${pathRings()}`)}
 function pathRings(){const ps=sel(),lead=companionPid(),t=td();let tD=0,tP=0;
  const rings=ps.map(pid=>{const m=todayMins(pid),f=m.plan?Math.min(1,m.done/m.plan):0,P=PATHS[pid],C=2*Math.PI*29;tD+=m.done;tP+=m.plan;
@@ -1398,6 +1412,8 @@ function avatar(st,only,LK,RAW){
  if(LK&&LK.fem)s+=`<path d="M${100+sh-4} 84 Q${100-sh+10} 104 ${100-sh+2} 132 L${100-sh+14} 132 Q${100+2} 108 ${100+sh+2} 92Z" fill="${LK.cloth}" ${O}/><path d="M${100+sh-2} 90 Q${100} 108 ${100-sh+8} 128" stroke="${GOLD}" stroke-width="2.5" fill="none"/>`;
  else if(st>=1)s+=`<path d="M${100-sh+5} 84 L${100+sh-7} 128" stroke="${K}" stroke-width="13" stroke-linecap="round"/><path d="M${100-sh+5} 84 L${100+sh-7} 128" stroke="${RED}" stroke-width="8" stroke-linecap="round"/>`;
  s+=I("waist")+I("arms")+I("neck");
+ if(!LK){const on=(S.charmOn||[]).map(n=>S.charms.find(c=>c.n===n)).filter(Boolean).slice(0,4),k=on.length;if(k){s+=`<path d="M${100-sh+6} 88 Q100 ${110} ${100+sh-6} 88" stroke="${GOLD}" stroke-width="1.6" fill="none"/>`;
+  on.forEach((c,i)=>{const t=(i+1)/(k+1),x=(1-t)*(1-t)*(100-sh+6)+2*(1-t)*t*100+t*t*(100+sh-6),y=(1-t)*(1-t)*88+2*(1-t)*t*110+t*t*88;s+=`<g transform="translate(${(x-7.5).toFixed(1)} ${(y-5).toFixed(1)}) scale(.25)">${charmSvg(c.g,60,c.n).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</g>`})}}
  s+=`<circle cx="100" cy="54" r="19" fill="${sk}" ${O}/>`;
  s+=LK&&LK.fem?`<path d="M80 56 Q79 32 100 32 Q121 32 120 56 Q113 42 100 42 Q87 42 80 56Z" fill="${K}"/><circle cx="100" cy="28" r="8" fill="${K}"/><path d="M118 50 Q126 80 120 112" stroke="${K}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="100" cy="47" r="2.2" fill="${RED}"/>`:st>=1?`<path d="M81 52 Q82 33 100 33 Q118 33 119 52 Q112 42 100 42 Q88 42 81 52Z" fill="${K}"/><circle cx="100" cy="29" r="${st>=3?9:7}" fill="${K}"/>`:`<path d="M81 52 Q82 34 100 34 Q118 34 119 52 Q110 44 100 45 Q90 44 81 52Z" fill="${K}"/>`;
  s+=`<path d="M91 56 q3 2.5 6 0M103 56 q3 2.5 6 0" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -1687,12 +1703,18 @@ function treeSvg(){TPOS={};
  <path d="M${CX-3} 460 C${CX-2} 400 ${CX} 350 ${CX} ${CY+6}" fill="none" stroke="#5e4630" stroke-width="1.2" opacity=".5"/>
  <g fill="none" stroke="#8a6a44" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M${CX-24} 468 C${CX-50} 470 ${CX-70} 476 ${CX-96} 474"/><path d="M${CX+24} 468 C${CX+52} 468 ${CX+76} 476 ${CX+104} 472"/><path d="M${CX-10} 470 C${CX-22} 476 ${CX-30} 480 ${CX-44} 482"/><path d="M${CX+10} 470 C${CX+20} 476 ${CX+32} 480 ${CX+48} 482"/></g>
  <path d="M${CX-150} 472 H${CX+150}" stroke="currentColor" stroke-opacity=".12" stroke-width="1.2"/>`;
+ const tot=L.reduce((a2,p)=>a2+Math.min(5,S.prog[p].m),0),glow=Math.min(1,tot/Math.max(5,L.length*2));
+ const medi=`<g class="medi" transform="translate(${CX} 448)"><circle r="${(26+glow*14).toFixed(0)}" cy="-14" fill="${TGOLD}" opacity="${(.12+glow*.3).toFixed(2)}" filter="url(#tglow2)"/>
+  <ellipse cx="0" cy="12" rx="24" ry="7.5" fill="#f3ead6" stroke="${K}" stroke-width="1.6"/><path d="M-13 10 Q0 -2 13 10" fill="#f3ead6" stroke="${K}" stroke-width="1.4"/>
+  <path d="M-12 -16 Q0 -22 12 -16 L9 6 L-9 6Z" fill="#c48459" stroke="${K}" stroke-width="1.6"/><path d="M-12 -14 Q-20 0 -13 9M12 -14 Q20 0 13 9" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M-12 -14 Q-20 0 -13 9M12 -14 Q20 0 13 9" fill="none" stroke="#c48459" stroke-width="3" stroke-linecap="round"/>
+  <circle cy="-28" r="8.5" fill="#c48459" stroke="${K}" stroke-width="1.6"/><path d="M-8.5 -29 Q-8 -37 0 -37 Q8 -37 8.5 -29 Q4 -33 0 -33 Q-4 -33 -8.5 -29Z" fill="${K}"/><circle cy="-38.5" r="3.2" fill="${K}"/><path d="M-4 -27.5 q1.6 1.2 3 0M1 -27.5 q1.6 1.2 3 0" stroke="${K}" stroke-width="1" fill="none"/></g>`;
 
  // bridges
  SYN.filter(x=>x.p.length===2&&x.p.every(p=>S.paths.includes(p))).forEach(b=>{const[a,c]=b.p,q1=pos(a,b.req-1),q2=pos(c,b.req-1),un=S.syn.includes(b.id);
   const mx=(q1[0]+q2[0])/2,my=(q1[1]+q2[1])/2,cx=mx,cy=Math.max(q1[1],q2[1])+70,mid=[(q1[0]+2*cx+q2[0])/4,(q1[1]+2*cy+q2[1])/4],d=`M${f1(q1[0])} ${f1(q1[1])} Q${f1(cx)} ${f1(cy)} ${f1(q2[0])} ${f1(q2[1])}`;
-  g+=un?`<path d="${d}" fill="none" stroke="${TGOLD}" stroke-width="5" opacity=".35" filter="url(#tglow2)"/><path d="${d}" fill="none" stroke="${TGOLD}" stroke-width="2"/><path class="flow" d="${d}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 12" opacity=".8"/>`
-   :`<path d="${d}" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.2" stroke-dasharray="3 6"/>`;
+  const rx=mid[0],ry=mid[1],gy=468,root=un?`M${f1(rx)} ${f1(ry)} C${f1(rx-4)} ${f1(ry+60)} ${f1(rx+5)} ${gy-60} ${f1(rx)} ${gy}`:`M${f1(rx)} ${f1(ry)} C${f1(rx-3)} ${f1(ry+18)} ${f1(rx+3)} ${f1(ry+30)} ${f1(rx-1)} ${f1(ry+44)}`;
+  g+=un?`<path d="${d}" fill="none" stroke="${TGOLD}" stroke-width="2"/><path d="${root}" fill="none" stroke="#8a6a44" stroke-width="4" stroke-linecap="round"/><path class="flow" d="${root}" fill="none" stroke="${TGOLD}" stroke-width="1.6" stroke-dasharray="2 10"/><path d="M${f1(rx-12)} ${gy+4} Q${f1(rx)} ${gy-6} ${f1(rx+12)} ${gy+4}" fill="none" stroke="#8a6a44" stroke-width="2"/>`
+   :`<path d="${d}" fill="none" stroke="#8a6a44" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="3 5"/><path d="${root}" fill="none" stroke="#8a6a44" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="2 3" stroke-linecap="round"/>`;
   TPOS["syn|"+b.id]=mid;g+=`<g class="tn" data-x="syn|${b.id}" tabindex="0" role="button" aria-label="Bridge ${b.n}${un?", open":", locked"}"><circle cx="${f1(mid[0])}" cy="${f1(mid[1])}" r="18" fill="transparent"/>${un?`<rect x="${f1(mid[0]-11)}" y="${f1(mid[1]-11)}" width="22" height="22" rx="3" transform="rotate(45 ${f1(mid[0])} ${f1(mid[1])})" fill="${TGOLD}" opacity=".45" filter="url(#tglow2)"/>`:""}<rect x="${f1(mid[0]-8)}" y="${f1(mid[1]-8)}" width="16" height="16" rx="2.5" transform="rotate(45 ${f1(mid[0])} ${f1(mid[1])})" style="fill:${un?TGOLD:"var(--surface)"}" stroke="${un?"#fff3d0":"#8a8d9c"}" stroke-width="1.4"/>
   <text class="tlab tbr" data-s="${b.id}" x="${f1(mid[0])}" y="${f1(mid[1]+24)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${un?TGOLD:"#8a8d9c"}" font-family="Inter,sans-serif" style="stroke:var(--bg)" stroke-width="3.5" paint-order="stroke">${b.n}</text></g>`});
  // branches
@@ -1709,6 +1731,9 @@ function treeSvg(){TPOS={};
   const ar=(base[p]+drift(p)*5.2)*Math.PI/180,px=CX+218*Math.cos(ar),py=CY+218*Math.sin(ar),ca=Math.cos(ar),anc=Math.abs(ca)<.35?"middle":ca>0?"end":"start",lx=anc==="middle"?px:anc==="end"?px+20:px-20;
   TPOS["path|"+p]=[px,py];g+=`<g class="tn" data-x="path|${p}" tabindex="0" role="button" aria-label="${P.name} with ${P.hero}"><circle cx="${f1(px)}" cy="${f1(py)}" r="21" fill="${c}" opacity=".35" filter="url(#tglow2)"/><g transform="translate(${f1(px-18)} ${f1(py-18)}) scale(.3)"><circle cx="60" cy="60" r="60" fill="#f4efe3" stroke="${c}" stroke-width="7"/><g clip-path="url(#mc)">${portraitG(CHAR[p])}</g></g>
   <text class="tlab tpath" data-p="${p}" x="${f1(px)}" y="${f1(py-27)}" text-anchor="middle" font-family="Literata,serif" font-weight="600" font-size="13" fill="${c}" style="stroke:var(--bg)" stroke-width="4" paint-order="stroke">${P.name.split(" ")[0]}</text></g>`});
+ // energy flows from the skills down the trunk to you
+ if(tot)g+=`<path class="flow" d="M${CX} ${CY+8} L${CX} 410" stroke="${TGOLD}" stroke-width="2" stroke-dasharray="2 9" fill="none" opacity=".9"/>`;
+ g+=medi;
  // mandala
  const sgOn=["body","bonds","music"].every(p=>S.paths.includes(p)),sgUn=S.syn.includes("sangam");
  let petals="";for(let i=0;i<12;i++){petals+=`<path d="M0 -40 C7 -30 7 -24 0 -18 C-7 -24 -7 -30 0 -40Z" transform="rotate(${i*30})" fill="${TGOLD}" fill-opacity="${sgUn?.7:.22}" stroke="${TGOLD}" stroke-opacity=".7" stroke-width=".8"/>`}
@@ -1853,15 +1878,26 @@ let EVO=false;
 function eveTop(){const t=td(),h=new Date().getHours(),any=!!(S.days[t]&&S.days[t].a),left=S.plan.items.filter(x=>(x.kind==="task"||x.kind==="anchor")&&!x.done).length;
  if(S.closed===t||!(h>=17||(any&&!left)))return"";const pid=companionPid(t),g=CHAR[pid],C=CHAPTERS[g][nextCh(g)];
  return `<div class="evetop"><div class="evh"><span class="evi">${ic("moon")}</span><div><b>Close your day</b><small>${any?`How did it feel? ${PEOPLE[g].n} sets out for ${C.dest.replace(/^The /,"the ")} tonight.`:`How did it feel? Even a quiet day can be closed.`}</small></div></div><div class="moods evm">${MOODS.map(([k,l])=>`<button class="mood" data-evq="${k}"><span class="mdot m-${k}"></span>${l}</button>`).join("")}</div>${left&&any?`<p class="evleft">${left} task${left>1?"s":""} still open. You can close anyway.</p>`:""}</div>`}
+// ---- home dock: small icon actions inside the journey card (v1.54) ----
+function newsItems(){const t=td(),o=[];const q=onbNext();if(q)o.push({a:`data-oq="${q.k}"`,i:ic("learn"),n:q.t});const w=reviewWeek();if(w)o.push({a:`data-review="${w}"`,i:ic("path"),n:"Your week in review"});
+ const fc=fchCur();if(fc)o.push({a:'data-fch="open"',i:DIYA,n:fchDone()?`Claim your ${fc.charm}`:`${fc.n} · ${S.fch.ticks.length}/${fc.days}${S.fch.ticks.includes(t)?" ✓":""}`});if(backupDue())o.push({a:'data-act="export"',i:ic("data"),n:"Back up your progress"});return o}
+function storyItems(){const t=td(),o=[];if(S.kq&&S.kq.d===t&&!S.kq.read&&KATHA[S.kq.g])o.push({a:'data-katha="today"',i:portraitMini(S.kq.g),n:`${PEOPLE[S.kq.g].n}’s story`});
+ if(S.kx&&S.kx.d===t&&!S.kx.read&&KCROSS[S.kx.i])o.push({a:'data-katha="bonus"',i:`<span class="pair">${KCROSS[S.kx.i].g.map(g=>portraitMini(g)).join("")}</span>`,n:"Bonus story"});
+ const J=S.journey;if(J&&J.back&&J.ret===t)o.push({a:`data-chap="${J.g}:${J.ch}"`,i:portraitMini(J.g),n:`${PEOPLE[J.g].n} is back`});return o}
+function dock(){const t=td(),c=checkToday(),st=storyItems(),nw=newsItems(),rt=isRest(t)||isRest(addD(t,1)),cl=S.closed===t;
+ const B=(attr,icon,label,badge,on)=>`<button class="dk${on?" on":""}" ${attr}><span class="dki">${icon}${badge?`<i>${badge}</i>`:""}</span><small>${label}</small></button>`;
+ return `<div class="dock">${B(cl?'data-eve="1"':'data-eve="1"',ic("moon"),cl?"Day closed":"Close day",0,cl)}${B('data-checkin="1"',ic("sun"),"Feeling",c.d!==t?"•":0,c.d===t)}${B(st.length?'data-dk="story"':'data-seg-go="journey:lib"',ic("learn"),"Stories",st.length||0,0)}${B('data-rest="1"',uIco("bed"),rt?"Rest planned":"Rest day",0,rt)}${nw.length?B('data-dk="news"',ic("path"),"For you",nw.length,0):""}</div>`}
+function dkSheet(k){const L=k==="story"?storyItems():newsItems();if(L.length===1&&k==="story"){const tmp=document.createElement("div");tmp.innerHTML=`<button ${L[0].a}></button>`;document.body.appendChild(tmp);tmp.firstChild.click();tmp.remove();return}
+ sheet("var(--gold)",`<div class="kick">${k==="story"?"Stories waiting":"For you today"}</div><div class="dkl">${L.map(x=>`<button class="dkr" ${x.a}><span class="dkri">${x.i}</span><b>${x.n}</b><span class="chev">›</span></button>`).join("")}</div>`)}
 function todayView(){
  const d=new Date(),h=d.getHours(),hi=h<5?"Still up":h<12?"Good morning":h<17?"Good afternoon":"Good evening";
  const items=S.plan.items,tl=TIMES.find(t=>t[0]===S.time)||TIMES[1],t=td(),dd=S.days[t];
  const eve=S.closed!==t?"":S.closed===t?`<div class="evedone">Day closed${dd&&dd.mood?` · ${MOODS.find(m=>m[0]===dd.mood)[1].toLowerCase()}`:""}</div>`:`<button class="evebar" data-eve="1">${ic("moon")}<span>Close your day</span></button>`;
  return header(`${hi}${S.name?", "+esc(S.name):""}`,d.toLocaleDateString("en-GB",{weekday:"long"})+", "+t.split("-").reverse().join("."))+tipCard()+`<div class="wrap">
- ${yatraStrip()}${eveTop()}${bubbles()}
- <div class="thead" style="margin-top:18px"><h2>Today’s practice</h2><button class="chip" data-time-cycle="1" aria-label="Time for new tasks: ${tl[1]}. Tap to change">${tl[1]}</button></div>
+ ${yatraStrip()}${eveTop()}
+ <div class="thead" style="margin-top:18px"><h2>Today’s practice</h2><button class="addb" data-other="" aria-label="Log something else you did">+</button><button class="chip" data-time-cycle="1" aria-label="Time for new tasks: ${tl[1]}. Tap to change">${tl[1]}</button></div>
  ${restBanner()}${busyToday()?`<div class="busyn">Busy day: one short task per mentor. Your streak is safe with just one.</div>`:""}${dayTimeline(timeSort(items))}
- <div class="tfoot"><button class="linkbtn" data-other="">+ I did something else</button>${eve}</div><button class="linkbtn restl" data-rest="1">${isRest(addD(td(),1))?"Tomorrow is a rest day · change":"Plan a rest day"}</button></div>`}
+ </div>`}
 
 /* ================= layout v2: Journey ================= */
 function dayMinsBy(d){const by={};S.log.filter(l=>l.d===d&&l.pid!=="bridge").forEach(l=>{by[l.pid]=(by[l.pid]||0)+logMin(l)});return by}
@@ -1910,18 +1946,19 @@ function heroView(){let sg=segOf("hero","hero");if(sg==="more")sg="hero";let bod
  const st=stage(),n=sel().length,need=(st+1)*n-msTotal(),pct=st>=5?100:Math.round((msTotal()-st*n)/n*100);
  if(sg==="hero")body=`<div class="stage">${heroAura(st)}<button class="zfab" data-zoom="1" aria-label="Zoom into your hero">${ic("zoom")}</button>${(()=>{const i=lifeRank(),t=allTrials(),nx=ARC_GATE[i+1],nd=i>=6?0:nx-t,pc=i>=6?100:Math.round((t-ARC_GATE[i])/(nx-ARC_GATE[i])*100);const sa=stAvail(),sc=SS().cur;return `<div class="rank">${ARC_RANK[i][0]}<span class="dev">${ARC_RANK[i][1]}</span><small class="rankEn">${EN[ARC_RANK[i][0]]} · ${t} trial${t===1?"":"s"} passed</small></div>
   <div class="track"><i style="width:${STORY_ON&&(sc||sa>=0)?100:Math.max(0,Math.min(100,pc))}%"></i></div><small>${i>=6?"The highest title":STORY_ON&&sc?`Story trial in progress: ${STRIALS[sc.i].n}`:STORY_ON&&sa>=0?`Your story trial is ready: ${STRIALS[sa].n}`:`${Math.max(0,nd)} more path trial${nd===1?"":"s"} to become ${ARC_RANK[i+1][0]}`}</small>`})()}</div>
-  ${ardhaCard(st)}${lifeCard()}<div class="stat3" style="margin-top:12px"><button class="stat" data-streak="1"><b>${S.streak}</b><small>Day streak</small></button><div class="stat"><b>${S.goal}</b><small>Streak goal</small></div><div class="stat"><b>${S.best}</b><small>Best streak</small></div></div>
+  <div class="stat3" style="margin-top:12px"><button class="stat" data-streak="1"><b>${S.streak}</b><small>Day streak</small></button><div class="stat"><b>${S.goal}</b><small>Streak goal</small></div><div class="stat"><b>${S.best}</b><small>Best streak</small></div></div>
   <div class="cardx" style="margin-top:12px"><div class="cx-h"><b>Balance</b><small>Strongest path per realm</small></div>${realmWheel()}</div>`;
  if(sg==="stats"){const closed=Object.values(S.days).filter(x=>x.mood).length;body=`${weekChart()}${heatmap()}<div class="stat3"><div class="stat"><b>${S.total}</b><small>Total growth</small></div><div class="stat"><b>${msTotal()}</b><small>Trials passed</small></div><div class="stat"><b>${closed}</b><small>Days closed</small></div></div>
   <div class="block"><h2>Weekly reviews</h2>${reviewHistory()}</div><div class="block"><h2>What Abhyasa has learned</h2>${learnedView()}</div>`}
+ if(sg==="partner")body=partnerView(st);
  if(sg==="coll"){const items=[];sel().forEach(pid=>PATHS[pid].skills.forEach((s2,k)=>{if(s2.item)items.push({pid,s2,k})}));const total=sel().reduce((a,p)=>a+CHAPTERS[CHAR[p]].length,0);
   body=`<div class="block" style="margin-top:4px"><h2>Your guides</h2><div class="guides" style="margin-top:10px">${sel().map(pid=>{const c=CHAR[pid];return `<button class="gd" data-person="${c}" style="--c:${PATHS[pid].c}">${medal(pid,"lg")}<b>${PEOPLE[c].n}</b><small>${PATHS[pid].name}</small></button>`}).join("")}</div></div>
   ${enemyBlock()}${STORY_ON||(S.hall||[]).length?`<div class="block"><h2>Past vows</h2>${hallView()}</div>`:""}
   <div class="block"><h2>Arsenal</h2><div class="items" style="margin-top:10px">${items.map(({pid,s2,k})=>{const on=has(pid,k),P=PATHS[pid];return `<div class="item${on?"":" off"}" style="--c:${P.c}"><i>${ic(on?s2.item:"lock")}</i><b>${s2.itemName||s2.n}</b><small>${on?P.hero:`${P.name} trial ${k+1}`}</small></div>`}).join("")}</div></div>
-  <div class="block"><h2>Charms</h2><p class="sub">${S.charms.length} of ${total} found on your companions’ journeys</p>${S.charms.length?`<div class="charms">${S.charms.map(c=>`<div class="charm">${charmSvg(c.g,36,c.n)}<b>${c.n}</b><small>${PEOPLE[c.g].n}</small></div>`).join("")}</div>`:""}</div>`}
+  <div class="block"><h2>Charms</h2><p class="sub">${S.charms.length} of ${total} found · tap to wear up to 4 on your hero</p>${S.charms.length?`<div class="charms">${S.charms.map(c=>`<button class="charm${(S.charmOn||[]).includes(c.n)?" on":""}" data-ceq="${esc(c.n)}" aria-pressed="${(S.charmOn||[]).includes(c.n)}">${charmSvg(c.g,36,c.n)}<b>${c.n}</b><small>${(S.charmOn||[]).includes(c.n)?"Worn":PEOPLE[c.g].n}</small></button>`).join("")}</div>`:""}</div>`}
  if(sg==="more")body=`<button class="revcard" data-learn="1" style="margin-top:4px"><span class="revi">${ic("learn")}</span><span><b>Learn</b><small>The app and the stories behind it · ${LEARN.length-learnLeft()} of ${LEARN.length} guides done</small></span></button><div class="block"><h2>Stories and glossary</h2>${glossaryView()}</div><button class="revcard" data-feedback="1"><span class="revi">${ic("love")}</span><span><b>Send feedback</b><small>Ideas, bugs or stories. It helps shape Abhyasa.</small></span></button><div class="block"><h2>Calendar</h2><p class="sub">What shows on your Calendar tab and morning cards. The story for each day stays in every option.</p><div class="cchips">${[["indian","Indian festivals and ritus"],["seasons","Spring, summer, autumn, winter"],["none","No calendar"]].map(([k,l])=>`<button class="chip" data-calmode="${k}" aria-pressed="${calMode()===k}">${l}</button>`).join("")}</div></div><div class="block"><h2>App</h2>${appCard()}${S.lastBackup?`<p class="sub">Last backup: ${S.lastBackup.split("-").reverse().join(".")}</p>`:""}</div>
   <div class="links"><button class="mini" data-fit="1">Your life and kit</button><button class="mini" data-act="routine">Edit routine</button><button class="mini" data-act="redo">Retake the questionnaire</button><button class="mini" data-act="reset">Reset everything</button></div><p class="sub" style="text-align:center;margin-bottom:30px">Abhyasa ${APP_VERSION}</p>`;
- return header("Hero")+tipCard()+`<div class="wrap">${seg("hero",[["hero","Hero"],["stats","Stats"],["coll","Collection"]])}<div class="segbody">${body}</div></div>`}
+ return header("Hero")+tipCard()+`<div class="wrap">${seg("hero",[["hero","Hero"],["partner","Partner"],["stats","Stats"],["coll","Collection"]])}<div class="segbody">${body}</div></div>`}
 
 /* ================= questionnaire ================= */
 let Q=null;
@@ -2037,7 +2074,7 @@ let lastTouchEnd=0;document.addEventListener("touchend",e=>{const n=Date.now();i
 /* ================= events ================= */
 let resetArm=0;
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-idshow],[data-partner],[data-pset],[data-pdone],[data-rings],[data-charm],[data-evo],[data-ufk],[data-ufx],[data-evq],[data-katha],[data-mvcal],[data-urge],[data-urgek],[data-urgeend],[data-mv],[data-mvto],[data-cday],[data-cmon],[data-slot],[data-fch],[data-remind],[data-rm],[data-rmgo],[data-say],[data-listen],[data-rest],[data-rday],[data-rwhy],[data-rsave],[data-cbgo],[data-enpick],[data-enp],[data-ensave],[data-enemy],[data-rven],[data-settings],[data-zoom],[data-zm],[data-tips-on],[data-noop],[data-oq],[data-oqx],[data-omsel],[data-odone],[data-oday],[data-otag],[data-osave],[data-olore],[data-tf],[data-fit],[data-flife],[data-fbusy],[data-fkit],[data-fsave],[data-qlife],[data-qbusy],[data-ident],[data-idsug],[data-idsave],[data-idclear],[data-pvals],[data-pv],[data-pvshare],[data-pvsave],[data-lifeshare],[data-rvid],[data-inktog],[data-mentor],[data-msel],[data-qmentor],[data-daypick],[data-dp],[data-dp-ok],[data-dp-auto],[data-st],[data-herosheet],[data-gear],[data-epic],[data-epic-setup],[data-ep],[data-feedback],[data-fbk],[data-fbsend],[data-cer],[data-learn],[data-pack],[data-who],[data-gloss],[data-focus],[data-fm],[data-x],[data-ex],[data-seg],[data-seg-go],[data-task],[data-checkin],[data-pdetail],[data-focus-manage],[data-review],[data-worth],[data-rvfocus],[data-rvfoe],[data-rvdone],[data-qlore],[data-intro],[data-tip],[data-tips-off],[data-lore],[data-calmode],[data-why],[data-other],[data-oth],[data-oth-go],[data-unnever],[data-uncustom],[data-pathsheet],[data-path-add],[data-path-pause],[data-nudge-act],[data-nudge-x],[data-pnext],[data-pprev],[data-streak],[data-goal],[data-eve],[data-mood],[data-eve-close],[data-chap],[data-today-cal],[data-fest],[data-time-cycle],[data-qgoal],[data-ring],[data-story],[data-snext],[data-sprev],[data-guide-next],[data-person],[data-talk],[data-close],[data-view],[data-time],[data-done],[data-swap],[data-open],[data-ci],[data-tgo],[data-treset],[data-tadj],[data-ttap],[data-trial],[data-trial-info],[data-pass],[data-skill],[data-syn],[data-tree-open],[data-act],[data-q],[data-qpath],[data-qrealm],[data-qlvl],[data-qtag],[data-qtime],[data-qkit],[data-qday]");
+ const t=e.target.closest("[data-pmode],[data-ceq],[data-dk],[data-seg-go],[data-idshow],[data-partner],[data-pset],[data-pdone],[data-rings],[data-charm],[data-evo],[data-ufk],[data-ufx],[data-evq],[data-katha],[data-mvcal],[data-urge],[data-urgek],[data-urgeend],[data-mv],[data-mvto],[data-cday],[data-cmon],[data-slot],[data-fch],[data-remind],[data-rm],[data-rmgo],[data-say],[data-listen],[data-rest],[data-rday],[data-rwhy],[data-rsave],[data-cbgo],[data-enpick],[data-enp],[data-ensave],[data-enemy],[data-rven],[data-settings],[data-zoom],[data-zm],[data-tips-on],[data-noop],[data-oq],[data-oqx],[data-omsel],[data-odone],[data-oday],[data-otag],[data-osave],[data-olore],[data-tf],[data-fit],[data-flife],[data-fbusy],[data-fkit],[data-fsave],[data-qlife],[data-qbusy],[data-ident],[data-idsug],[data-idsave],[data-idclear],[data-pvals],[data-pv],[data-pvshare],[data-pvsave],[data-lifeshare],[data-rvid],[data-inktog],[data-mentor],[data-msel],[data-qmentor],[data-daypick],[data-dp],[data-dp-ok],[data-dp-auto],[data-st],[data-herosheet],[data-gear],[data-epic],[data-epic-setup],[data-ep],[data-feedback],[data-fbk],[data-fbsend],[data-cer],[data-learn],[data-pack],[data-who],[data-gloss],[data-focus],[data-fm],[data-x],[data-ex],[data-seg],[data-seg-go],[data-task],[data-checkin],[data-pdetail],[data-focus-manage],[data-review],[data-worth],[data-rvfocus],[data-rvfoe],[data-rvdone],[data-qlore],[data-intro],[data-tip],[data-tips-off],[data-lore],[data-calmode],[data-why],[data-other],[data-oth],[data-oth-go],[data-unnever],[data-uncustom],[data-pathsheet],[data-path-add],[data-path-pause],[data-nudge-act],[data-nudge-x],[data-pnext],[data-pprev],[data-streak],[data-goal],[data-eve],[data-mood],[data-eve-close],[data-chap],[data-today-cal],[data-fest],[data-time-cycle],[data-qgoal],[data-ring],[data-story],[data-snext],[data-sprev],[data-guide-next],[data-person],[data-talk],[data-close],[data-view],[data-time],[data-done],[data-swap],[data-open],[data-ci],[data-tgo],[data-treset],[data-tadj],[data-ttap],[data-trial],[data-trial-info],[data-pass],[data-skill],[data-syn],[data-tree-open],[data-act],[data-q],[data-qpath],[data-qrealm],[data-qlvl],[data-qtag],[data-qtime],[data-qkit],[data-qday]");
  if(!t)return;const d=t.dataset;
  if(d.close!==undefined){if(t.classList.contains("scrim")&&e.target!==t)return;closeLayer();return}
  if(d.view){exClose();fmClose();stopTool();OPEN=null;S.view=d.view;render();window.scrollTo(0,0);return}
@@ -2102,6 +2139,8 @@ document.addEventListener("click",e=>{
  if(d.ident){IDX=null;identSheet(d.ident);return}
  if(d.idshow){idShow(d.idshow);return}
  if(d.partner){partnerSheet();return}
+ if(d.ceq){const n=d.ceq,L=S.charmOn=S.charmOn||[],i=L.indexOf(n);if(i>=0)L.splice(i,1);else{if(L.length>=4){toast("You can wear 4 charms. Take one off first.");return}L.push(n)}save();render();toast(i>=0?"Charm taken off":"Now worn on your hero");return}
+ if(d.pmode){S.partner=S.partner||{n:"",st:"f",sk:0,cl:0};S.partner.mode=d.pmode;save();render();return}
  if(d.pset){const[k,v]=d.pset.split(":");const nm=$("#pname");S.partner.n=nm?nm.value.trim().slice(0,24):S.partner.n;S.partner[k]=k==="st"?v:+v;save();partnerSheet();return}
  if(d.pdone){const nm=$("#pname");if(nm)S.partner.n=nm.value.trim().slice(0,24);save();closeLayer();render();return}
  if(d.idsug!==undefined){const g=CHAR[IDX.pid];IDX.v=(IDLINES[g]||[])[+d.idsug]||"";identSheet(IDX.pid);return}
@@ -2217,6 +2256,7 @@ document.addEventListener("click",e=>{
  if(d.goal){S.goal=+d.goal;save();closeLayer();render();toast(`New goal: ${S.goal} days`);return}
  if(d.eve){eveSheet();return}
  if(d.charm){charmSheet();return}
+ if(d.dk){dkSheet(d.dk);return}
  if(d.rings){ringsSheet();return}
  if(d.evo!==undefined){EVO=d.evo==="1";render();if(EVO){const el=$(".bub.evb.open");if(el)el.scrollIntoView({block:"nearest",inline:"start"})}return}
  if(d.mood){EV=EV||{mood:null,note:""};const n=$("#evenote");if(n)EV.note=n.value;EV.mood=d.mood;eveSheet();return}
