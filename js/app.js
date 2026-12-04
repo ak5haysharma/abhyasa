@@ -1,5 +1,5 @@
 /* Abhyasa app logic. Content lives in js/content.js. */
-const APP_VERSION="1.51.0";   // bump with tools/bump_version.py for every release
+const APP_VERSION="1.52.0";   // bump with tools/bump_version.py for every release
 const SCHEMA=2;              // bump when the saved data shape changes, and add a step to migrate()
 /* ================= icons ================= */
 const ICO={
@@ -1648,8 +1648,9 @@ function eveCard(){const t=td(),d=S.days[t];if(S.closed===t)return `<div class="
  return `<button class="evecard${new Date().getHours()>=17?" late":""}" data-eve="1"><span class="moon">${ic("moon")}</span><span><b>Close your day</b><small>How it felt, and one line. Your companion sets out tonight.</small></span></button>`}
 const TREEC={making:"#c9a07a",art:"#ff6fa8",gratitude:"#d7a3c9",friend:"#ffb347",money:"#e6c44a",courage:"#ff6b7f",wisdom:"#9fb8d6",body:"#ff8a65",flex:"#5ec8dc",bonds:"#5cd6a2",love:"#f490a6",learn:"#8db2ff",focus:"#b39cff",music:"#ee93dc",calm:"#b4dc72"},TGOLD="#a87a1f";
 function treeSvg(){TPOS={};
- const L=sel(),n=L.length,CX=200,CY=220,base=Object.fromEntries(L.map((p,i)=>[p,-90+i*360/Math.max(1,n)]));
- const pos=(p,j)=>{const a=(base[p]+j*7)*Math.PI/180,r=58+j*30;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
+ const L=sel(),n=L.length,CX=200,CY=292,base=Object.fromEntries(L.map((p,i)=>[p,n<2?-90:-158+i*136/(n-1)]));
+ const drift=p=>base[p]<-91?-3.2:base[p]>-89?3.2:0;
+ const pos=(p,j)=>{const a=(base[p]+drift(p)*j)*Math.PI/180,r=64+j*31;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
  const tip=(p,r)=>{const a=(base[p]+30)*Math.PI/180;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
  const f1=v=>v.toFixed(1),line=pts=>"M"+pts.map(q=>f1(q[0])+" "+f1(q[1])).join(" L");
  let g=`<defs><radialGradient id="tbg" cx="50%" cy="48%" r="50%"><stop offset="0" stop-color="#fdf9ef"/><stop offset=".65" stop-color="#f5ecd9"/><stop offset="1" stop-color="#eadcbf"/></radialGradient>
@@ -1658,32 +1659,38 @@ function treeSvg(){TPOS={};
  <clipPath id="mc"><circle cx="60" cy="60" r="57"/></clipPath></defs>
 `;
  let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ // banyan: canopy, trunk, roots
+ g+=`<ellipse cx="${CX}" cy="${CY-96}" rx="236" ry="168" fill="#5f8f4a" opacity=".07"/><ellipse cx="${CX-80}" cy="${CY-60}" rx="120" ry="90" fill="#5f8f4a" opacity=".05"/><ellipse cx="${CX+86}" cy="${CY-70}" rx="124" ry="92" fill="#5f8f4a" opacity=".05"/>
+ <path d="M${CX-26} 470 C${CX-14} 410 ${CX-12} 350 ${CX-7} ${CY} L${CX+7} ${CY} C${CX+12} 350 ${CX+14} 410 ${CX+26} 470Z" fill="#8a6a44" opacity=".85"/>
+ <path d="M${CX-3} 460 C${CX-2} 400 ${CX} 350 ${CX} ${CY+6}" fill="none" stroke="#5e4630" stroke-width="1.2" opacity=".5"/>
+ <g fill="none" stroke="#8a6a44" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M${CX-24} 468 C${CX-50} 470 ${CX-70} 476 ${CX-96} 474"/><path d="M${CX+24} 468 C${CX+52} 468 ${CX+76} 476 ${CX+104} 472"/><path d="M${CX-10} 470 C${CX-22} 476 ${CX-30} 480 ${CX-44} 482"/><path d="M${CX+10} 470 C${CX+20} 476 ${CX+32} 480 ${CX+48} 482"/></g>
+ <path d="M${CX-150} 472 H${CX+150}" stroke="currentColor" stroke-opacity=".12" stroke-width="1.2"/>`;
 
  // bridges
  SYN.filter(x=>x.p.length===2&&x.p.every(p=>S.paths.includes(p))).forEach(b=>{const[a,c]=b.p,q1=pos(a,b.req-1),q2=pos(c,b.req-1),un=S.syn.includes(b.id);
-  const mx=(q1[0]+q2[0])/2,my=(q1[1]+q2[1])/2,k=-.55,cx=mx+(CX-mx)*k,cy=my+(CY-my)*k,mid=[(q1[0]+2*cx+q2[0])/4,(q1[1]+2*cy+q2[1])/4],d=`M${f1(q1[0])} ${f1(q1[1])} Q${f1(cx)} ${f1(cy)} ${f1(q2[0])} ${f1(q2[1])}`;
+  const mx=(q1[0]+q2[0])/2,my=(q1[1]+q2[1])/2,cx=mx,cy=Math.max(q1[1],q2[1])+70,mid=[(q1[0]+2*cx+q2[0])/4,(q1[1]+2*cy+q2[1])/4],d=`M${f1(q1[0])} ${f1(q1[1])} Q${f1(cx)} ${f1(cy)} ${f1(q2[0])} ${f1(q2[1])}`;
   g+=un?`<path d="${d}" fill="none" stroke="${TGOLD}" stroke-width="5" opacity=".35" filter="url(#tglow2)"/><path d="${d}" fill="none" stroke="${TGOLD}" stroke-width="2"/><path class="flow" d="${d}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 12" opacity=".8"/>`
    :`<path d="${d}" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.2" stroke-dasharray="3 6"/>`;
   TPOS["syn|"+b.id]=mid;g+=`<g class="tn" data-x="syn|${b.id}" tabindex="0" role="button" aria-label="Bridge ${b.n}${un?", open":", locked"}"><circle cx="${f1(mid[0])}" cy="${f1(mid[1])}" r="18" fill="transparent"/>${un?`<rect x="${f1(mid[0]-11)}" y="${f1(mid[1]-11)}" width="22" height="22" rx="3" transform="rotate(45 ${f1(mid[0])} ${f1(mid[1])})" fill="${TGOLD}" opacity=".45" filter="url(#tglow2)"/>`:""}<rect x="${f1(mid[0]-8)}" y="${f1(mid[1]-8)}" width="16" height="16" rx="2.5" transform="rotate(45 ${f1(mid[0])} ${f1(mid[1])})" style="fill:${un?TGOLD:"var(--surface)"}" stroke="${un?"#fff3d0":"#8a8d9c"}" stroke-width="1.4"/>
   <text class="tlab tbr" data-s="${b.id}" x="${f1(mid[0])}" y="${f1(mid[1]+24)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${un?TGOLD:"#8a8d9c"}" font-family="Inter,sans-serif" style="stroke:var(--bg)" stroke-width="3.5" paint-order="stroke">${b.n}</text></g>`});
  // branches
  L.forEach((p,pi)=>{const P=PATHS[p],c=PATHS[p].c,pr=S.prog[p],pts=[[CX,CY],...[0,1,2,3,4].map(j=>pos(p,j))],un=Math.min(pr.m,5);
-  g+=`<path d="${line(pts)}" fill="none" stroke="currentColor" stroke-opacity=".06" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${line(pts)}" fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  g+=`<path d="${line(pts)}" fill="none" stroke="#8a6a44" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${line(pts.slice(0,4))}" fill="none" stroke="#8a6a44" stroke-opacity=".5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
   const part=pts.slice(0,un+1+(pr.m<5&&pr.xp>0?0:0));
   if(un>0){g+=`<path d="${line(part)}" fill="none" stroke="${c}" stroke-width="7" opacity=".45" stroke-linecap="round" stroke-linejoin="round" filter="url(#tglow2)"/><path d="${line(part)}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path class="flow" d="${line(part)}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 14" stroke-linecap="round" opacity=".85"/>`}
   for(let j=0;j<5;j++){const[x,y]=pos(p,j),sk=P.skills[j],X=f1(x),Y=f1(y);TPOS[`skill|${p}|${j}`]=[x,y];let nd=`<g class="tn pop" style="animation-delay:${(.15+j*.09+pi*.06).toFixed(2)}s" data-x="skill|${p}|${j}" tabindex="0" role="button" aria-label="${P.name} skill ${j+1}: ${sk.n}${j<pr.m?", earned":j===pr.m?", next":", locked"}"><circle cx="${X}" cy="${Y}" r="19" fill="transparent"/>`;
-   if(j<pr.m)nd+=`<circle cx="${X}" cy="${Y}" r="15" fill="${c}" opacity=".5" filter="url(#tglow2)"/><circle cx="${X}" cy="${Y}" r="12" fill="${c}" stroke="currentColor" stroke-width="1.6"/><text x="${X}" y="${f1(y+4.5)}" text-anchor="middle" font-size="12" font-family="Tiro Devanagari Hindi,serif" fill="#fff">${sk.d.slice(0,1)}</text>`;
+   if(j<pr.m)nd+=`<circle cx="${X}" cy="${Y}" r="15" fill="${c}" opacity=".45" filter="url(#tglow2)"/><path d="M0 -17C10 -9 10 7 0 16C-10 7 -10 -9 0 -17Z" transform="translate(${X} ${Y}) rotate(${(base[p]+drift(p)*j+90).toFixed(0)})" fill="${c}" stroke="#5e4630" stroke-width="1.2"/><text x="${X}" y="${f1(y+4.5)}" text-anchor="middle" font-size="12" font-family="Tiro Devanagari Hindi,serif" fill="#fff">${sk.d.slice(0,1)}</text>`;
    else if(j===pr.m){const fr=Math.min(1,pr.xp/NEED[j]),Cc=2*Math.PI*14;nd+=`<circle class="pulse" cx="${X}" cy="${Y}" r="13" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${X}" cy="${Y}" r="14" style="fill:var(--surface)" stroke="#8a8d9c55" stroke-width="3"/><circle cx="${X}" cy="${Y}" r="14" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${f1(fr*Cc)} ${f1(Cc)}" transform="rotate(-90 ${X} ${Y})" filter="url(#tglow)"/><text x="${X}" y="${f1(y+4.5)}" text-anchor="middle" font-size="12" font-family="Tiro Devanagari Hindi,serif" fill="${c}">${sk.d.slice(0,1)}</text>`}
-   else nd+=`<circle cx="${X}" cy="${Y}" r="6.5" style="fill:var(--surface)" stroke="${c}" stroke-opacity=".45" stroke-width="1.6"/>`;
+   else{const la=(base[p]+drift(p)*j+90+(j%2?35:-35));nd+=`<path d="M0 -11C6 -6 6 4 0 10C-6 4 -6 -6 0 -11Z" transform="translate(${X} ${Y}) rotate(${la.toFixed(0)})" style="fill:var(--surface)" stroke="${c}" stroke-opacity=".55" stroke-width="1.4"/>`}
    g+=nd+`</g>`;
    if(j<5){const a=(base[p]+j*7)*Math.PI/180,sg=j%2?-1:1,lx=x+sg*21*Math.cos(a+Math.PI/2),ly=y+sg*21*Math.sin(a+Math.PI/2);g+=`<text class="tlab tsk${j===pr.m?" nx":""}" data-p="${p}" x="${f1(lx)}" y="${f1(ly+4)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${c}" font-family="Inter,sans-serif" style="stroke:var(--bg)" stroke-width="3.5" paint-order="stroke">${sk.n}</text>`}}
-  const ar=(base[p]+30)*Math.PI/180,px=CX+212*Math.cos(ar),py=CY+212*Math.sin(ar),ca=Math.cos(ar),anc=Math.abs(ca)<.35?"middle":ca>0?"end":"start",lx=anc==="middle"?px:anc==="end"?px+20:px-20;
+  const ar=(base[p]+drift(p)*5.2)*Math.PI/180,px=CX+218*Math.cos(ar),py=CY+218*Math.sin(ar),ca=Math.cos(ar),anc=Math.abs(ca)<.35?"middle":ca>0?"end":"start",lx=anc==="middle"?px:anc==="end"?px+20:px-20;
   TPOS["path|"+p]=[px,py];g+=`<g class="tn" data-x="path|${p}" tabindex="0" role="button" aria-label="${P.name} with ${P.hero}"><circle cx="${f1(px)}" cy="${f1(py)}" r="21" fill="${c}" opacity=".35" filter="url(#tglow2)"/><g transform="translate(${f1(px-18)} ${f1(py-18)}) scale(.3)"><circle cx="60" cy="60" r="60" fill="#f4efe3" stroke="${c}" stroke-width="7"/><g clip-path="url(#mc)">${portraitG(CHAR[p])}</g></g>
-  <text class="tlab tpath" data-p="${p}" x="${f1(px)}" y="${f1(py+(Math.sin(ar)<-.3?-27:35))}" text-anchor="middle" font-family="Literata,serif" font-weight="600" font-size="13" fill="${c}" style="stroke:var(--bg)" stroke-width="4" paint-order="stroke">${P.name.split(" ")[0]}</text></g>`});
+  <text class="tlab tpath" data-p="${p}" x="${f1(px)}" y="${f1(py-27)}" text-anchor="middle" font-family="Literata,serif" font-weight="600" font-size="13" fill="${c}" style="stroke:var(--bg)" stroke-width="4" paint-order="stroke">${P.name.split(" ")[0]}</text></g>`});
  // mandala
  const sgOn=["body","bonds","music"].every(p=>S.paths.includes(p)),sgUn=S.syn.includes("sangam");
  let petals="";for(let i=0;i<12;i++){petals+=`<path d="M0 -40 C7 -30 7 -24 0 -18 C-7 -24 -7 -30 0 -40Z" transform="rotate(${i*30})" fill="${TGOLD}" fill-opacity="${sgUn?.7:.22}" stroke="${TGOLD}" stroke-opacity=".7" stroke-width=".8"/>`}
- TPOS.center=[CX,CY];g+=`<g class="tn" data-x="center" tabindex="0" role="button" aria-label="Your rank"><circle cx="${CX}" cy="${CY}" r="46" fill="${TGOLD}" opacity="${sgUn?.35:.14}" filter="url(#tglow2)"/><g transform="translate(${CX} ${CY})"><g class="spin">${petals}<circle r="44" fill="none" stroke="${TGOLD}" stroke-opacity=".5" stroke-dasharray="1 4"/></g><circle r="22" style="fill:var(--surface)" stroke="${TGOLD}" stroke-width="1.6"/></g>
+ TPOS.center=[CX,CY];g+=`<g class="tn" data-x="center" tabindex="0" role="button" aria-label="Your rank"><circle cx="${CX}" cy="${CY}" r="40" fill="${TGOLD}" opacity="${sgUn?.35:.14}" filter="url(#tglow2)"/><g transform="translate(${CX} ${CY}) scale(.82)"><g class="spin">${petals}<circle r="44" fill="none" stroke="${TGOLD}" stroke-opacity=".5" stroke-dasharray="1 4"/></g><circle r="22" style="fill:var(--surface)" stroke="${TGOLD}" stroke-width="1.6"/></g>
  <text x="${CX}" y="${CY+3}" text-anchor="middle" font-family="Tiro Devanagari Hindi,serif" font-size="14" fill="${TGOLD}">${ARC_RANK[lifeRank()][1]}</text><text x="${CX}" y="${CY+14}" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#8a8d9c">${allTrials()} trials</text></g>`;
  TREE_G=g;return `<div class="treebox night" data-x="open"><span class="exhint">Tap to explore ⤢</span><svg class="tree" viewBox="-48 -38 496 520" role="img" aria-label="Skill tree">${g}</svg><div class="tpl">${L.map(p=>`<span><i style="background:${PATHS[p].c}"></i>${PATHS[p].short||PATHS[p].name.split(" ")[0]}<b>${S.prog[p].m}/5</b></span>`).join("")}</div></div>`;
 }
@@ -1711,7 +1718,7 @@ function paceOf(pid){let m=0;S.log.forEach(l=>{if(l.pid===pid&&diff(l.d,td())<14
 function etaText(pid,k){const pr=S.prog[pid];if(k<pr.m)return"";let rem=Math.max(0,NEED[pr.m]-pr.xp);for(let i=pr.m+1;i<=k;i++)rem+=NEED[i];const pace=paceOf(pid);
  if(!rem)return"Your trial is ready now.";const d=pace>0?Math.ceil(rem/pace):0;
  return `${rem} more growth${k>pr.m?` and ${k-pr.m+1} trials`:" to the trial"}. ${d?`About ${d<14?d+" days":Math.round(d/7)+" weeks"} at your pace over the last two weeks.`:"Practise this path to see an estimate."}`}
-function exPanel(key){const el=$("#expanel");if(!el)return;if(!key){el.innerHTML=`<div class="exp-h"><b>Your constellation</b></div><p class="exp-s">Tap any star to explore it. Drag to move, pinch or use + and − to zoom.</p><div class="exp-legend"><span><i class="lk"></i>Earned</span><span><i class="nx"></i>Next</span><span><i class="lc"></i>Locked</span><span><i class="br"></i>Bridge</span></div>`;return}
+function exPanel(key){const el=$("#expanel");if(!el)return;if(!key){el.innerHTML=`<div class="exp-h"><b>Your banyan</b></div><p class="exp-s">Tap any leaf to explore it. Drag to move, pinch or use + and − to zoom.</p><div class="exp-legend"><span><i class="lk"></i>Earned</span><span><i class="nx"></i>Next</span><span><i class="lc"></i>Locked</span><span><i class="br"></i>Bridge</span></div>`;return}
  const [type,a,b]=key.split("|"),L=sel();
  if(type==="skill"){const pid=a,k=+b,P=PATHS[pid],sk=P.skills[k],pr=S.prog[pid],c=TREEC[pid],on=has(pid,k),nx=k===pr.m,full=nx&&pr.xp>=NEED[k];
   const state=on?`<span class="exst on" style="--c:${c}">Earned</span>`:nx?`<span class="exst nx" style="--c:${c}">${full?"Trial ready":"In progress"}</span>`:`<span class="exst">Locked</span>`;
@@ -1856,8 +1863,10 @@ function pathDetail(pid){const P=PATHS[pid],g=CHAR[pid],pp=PEOPLE[g],pr=S.prog[p
  <div class="row" style="margin-top:14px"><button class="cta alt" data-intro="${pid}">Meet ${pp.n}</button><button class="cta alt" data-path-pause="${pid}">Pause path</button></div>`)}
 function focusManage(){sheet("var(--ink)",`<div class="kick" style="color:var(--mute)">Your focus</div><h2>${sel().length} of ${MAXP} paths</h2><p class="sub">Tap a path to read about it, add it or pause it. Paused paths keep their progress.</p>
  ${REALMS.map(R=>`<div class="realm"><div class="rh"><b>${R.n}</b><span class="dev">${R.d}</span><small>${R.s} · ${R.about}</small></div><div class="rpaths">${ORDER.filter(p=>PATHS[p].realm===R.id).map(p=>{const on=S.paths.includes(p),pr=S.prog[p];return `<button class="rpath${on?" on":""}" data-pathsheet="${p}" style="--c:${PATHS[p].c}">${medal(p,"xs")}<span><b>${PATHS[p].name}</b><small>${on?"Active":pr.m||pr.xp?`Paused · ${pr.m}/5`:"Not started"}</small></span></button>`}).join("")}${SOON.filter(x=>x[2]===R.id).map(([n,h])=>`<div class="rpath soonp"><span class="medal xs" style="--c:var(--faint)"></span><span><b>${n}</b><small>Soon · ${h}</small></span></div>`).join("")}</div></div>`).join("")}`)}
+function pathTile(pid){const P=PATHS[pid],pr=S.prog[pid],m=Math.min(pr.m,5),C=2*Math.PI*33,w=nextTrial(pid),f=(m+(w?w.xp/w.need:0))/5;
+ return `<button class="ptl" data-pdetail="${pid}" style="--c:${P.c}" aria-label="${P.name} with ${P.hero}: ${m} of 5 skills"><span class="ptr"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="33" fill="none" stroke="${P.c}" stroke-opacity=".16" stroke-width="5"/><circle cx="38" cy="38" r="33" fill="none" stroke="${P.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/></svg>${medalA(pid,"ptm")}</span><b>${P.name.split(" ")[0]}</b><span class="ptn">${m}<small>/5</small></span><small class="pth">${w?(w.n?`trial in ${w.n}`:"trial ready"):"awakened"}</small></button>`}
 function journeyView(){let sg=segOf("journey","tree");if(sg==="cal"||(sg==="epic"&&!STORY_ON))sg="tree";let body="";
- if(sg==="paths")body=`${nudges().map(nudgeCard).join("")}<div class="pclist">${sel().map(pathCard).join("")}</div><button class="cta alt" style="width:100%;margin-top:12px" data-focus-manage="1">Manage focus · ${sel().length} of ${MAXP}</button>`;
+ if(sg==="paths")body=`${nudges().map(nudgeCard).join("")}<div class="ptgrid">${sel().map(pathTile).join("")}</div><button class="cta alt" style="width:100%;margin-top:12px" data-focus-manage="1">Manage focus · ${sel().length} of ${MAXP}</button>`;
  if(sg==="lib")body=`${kathaShelf()||`<div class="block"><h2>Stories you have heard</h2><p class="sub">Finish all of a path’s tasks to hear your mentor’s story. It will wait for you here.</p></div>`}${yatraLog()}`;
  if(sg==="epic")body=storyBody();
  if(sg==="tree")body=`${treeSvg()}<div class="block"><h2>Bridges and stories</h2><p class="sub">When two paths both pass 2 trials, their guides’ story unlocks.</p>${storiesList()}</div>`;

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.52.0 · 04.12.2026
+- Skill tree grows as a banyan. Paths tab is a simple portrait grid.
+
 ## 1.51.0 · 04.12.2026
 - Craving button is a spinning Sudarshana chakra; it opens into icon spokes.
 

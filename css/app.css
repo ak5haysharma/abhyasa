@@ -1294,3 +1294,11 @@ body:has(.tipf) .urgefab{display:none}
 .ufc[data-ufk=more] .ufi2{border-style:dashed;color:var(--mute)}
 @keyframes ufpop2{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.urgefab.chakra .chk-ring{animation:none}.ufc{animation:none;opacity:1;transform:none}}
+/* v1.52 paths grid */
+.ptgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.ptl{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px 12px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line),3px 3px 0 -1px color-mix(in srgb,var(--line) 70%,transparent)}
+.ptr{position:relative;width:76px;height:76px;margin-bottom:4px}.ptr svg{position:absolute;inset:0}
+.ptr .ptm{position:absolute;inset:9px;width:auto;height:auto}
+.ptr .ptm svg{width:100%;height:100%}
+.ptl b{font-size:15px}.ptn{font-family:var(--f-head);font-size:22px;font-weight:600;color:var(--c);line-height:1.1}.ptn small{font-size:13px;color:var(--mute);font-weight:400}
+.pth{font-size:11.5px;color:var(--mute)}
