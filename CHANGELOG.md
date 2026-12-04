@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.55.0 · 04.12.2026
+- Cleaner task pop-ups with step lines and 'Watch how' links. Charms on the Hero screen, worn as amulets. Partner: your values and a monthly together check. New tab bar.
+
 ## 1.54.0 · 04.12.2026
 - Home: one journey card with Close day, Feeling, Stories, Rest day. Meditating hero under the banyan; bridges grow into root pillars. Partner section. Wear up to 4 charms.
 
