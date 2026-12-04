@@ -1,5 +1,5 @@
 /* Abhyasa app logic. Content lives in js/content.js. */
-const APP_VERSION="1.55.0";   // bump with tools/bump_version.py for every release
+const APP_VERSION="1.55.1";   // bump with tools/bump_version.py for every release
 const SCHEMA=2;              // bump when the saved data shape changes, and add a step to migrate()
 /* ================= icons ================= */
 const ICO={
@@ -964,11 +964,11 @@ function partnerView(st){const P=S.partner||{},mode=P.mode||"look",ps=sel(),rd=p
  <div class="stat3"><div class="stat"><b>${lv?Math.min(5,S.prog.love.m):"–"}</b><small>Partner skills</small></div><div class="stat"><b>${wk}</b><small>Partner tasks this week</small></div><div class="stat"><b>${ps.length}</b><small>Paths feeding this</small></div></div>
  ${lv?"":`<button class="cta alt" style="width:100%;margin-top:12px" data-focus-manage="1">Add the Partner and love path</button>`}
  <button class="cta alt" style="width:100%;margin-top:10px" data-partner="1">${mode==="look"?"Imagine them: name and look":"Their name and look"}</button>`}
-const CSLOT=["Neck","Left arm","Right arm","Waist"];
-function charmCard(){const on=S.charmOn||[],total=sel().reduce((a,p)=>a+CHAPTERS[CHAR[p]].length,0);
+const CSLOT=["Neck","Belt"];
+function charmCard(){if((S.charmOn||[]).length>2)S.charmOn=S.charmOn.slice(0,2);const on=S.charmOn||[],total=sel().reduce((a,p)=>a+CHAPTERS[CHAR[p]].length,0);
  return `<div class="cardx" style="margin-top:12px"><div class="cx-h"><b>Charms</b><small>${S.charms.length} of ${total} found</small></div>
  <div class="cslots">${CSLOT.map((l,i)=>{const c=S.charms.find(x=>x.n===on[i]);return `<button class="cslot${c?" on":""}" ${c?`data-ceq="${esc(c.n)}"`:'data-cpick="1"'}>${c?charmSvg(c.g,30,c.n):`<span class="cse">+</span>`}<small>${l}</small></button>`}).join("")}</div>
- ${S.charms.length?`<div class="cgrid">${S.charms.map(c=>{const w=on.includes(c.n);return `<button class="cg${w?" on":""}" data-ceq="${esc(c.n)}" aria-pressed="${w}" aria-label="${esc(c.n)}${w?", worn":""}">${charmSvg(c.g,30,c.n)}<small>${esc(c.n)}</small></button>`}).join("")}</div>`:`<p class="sub" style="margin:8px 0 0">Charms come back with your companions from their journeys. Close your day to send them out.</p>`}</div>`}
+ ${S.charms.length?`<div class="chgrid">${S.charms.map(c=>{const w=on.includes(c.n);return `<button class="chg${w?" on":""}" data-ceq="${esc(c.n)}" aria-pressed="${w}" aria-label="${esc(c.n)}${w?", worn":""}">${charmSvg(c.g,30,c.n)}<small>${esc(c.n)}</small></button>`}).join("")}</div>`:`<p class="sub" style="margin:8px 0 0">Charms come back with your companions from their journeys. Close your day to send them out.</p>`}</div>`}
 const PVALS=["Kindness","Honesty","Family","Faith","Ambition","Fun","Calm","Adventure","Money sense","Children","Growth","Respect"];
 const PCHECK=["I feel safe being myself with them","We repair things after we argue","They turn toward me when I reach out","We want similar things for the future","I like who I am when I’m with them","Respect stays, even when we disagree"];
 function pValsBlock(){const P=S.partner||{},v=P.vals||[],m=P.mode||"look",sh=P.share||{};
@@ -1432,12 +1432,10 @@ function avatar(st,only,LK,RAW){
  if(LK&&LK.fem)s+=`<path d="M${100+sh-4} 84 Q${100-sh+10} 104 ${100-sh+2} 132 L${100-sh+14} 132 Q${100+2} 108 ${100+sh+2} 92Z" fill="${LK.cloth}" ${O}/><path d="M${100+sh-2} 90 Q${100} 108 ${100-sh+8} 128" stroke="${GOLD}" stroke-width="2.5" fill="none"/>`;
  else if(st>=1)s+=`<path d="M${100-sh+5} 84 L${100+sh-7} 128" stroke="${K}" stroke-width="13" stroke-linecap="round"/><path d="M${100-sh+5} 84 L${100+sh-7} 128" stroke="${RED}" stroke-width="8" stroke-linecap="round"/>`;
  s+=I("waist")+I("arms")+I("neck");
- if(!LK){const on=(S.charmOn||[]).slice(0,4),M=(c,x,y,sc)=>`<g transform="translate(${(x-30*sc).toFixed(1)} ${(y-44*sc).toFixed(1)}) scale(${sc})">${charmSvg(c.g,60,c.n).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"").replace(/<path d="M30 2 v12"[^>]*\/><circle cx="30" cy="16" r="3"[^>]*\/>/,"")}</g>`;
+ if(!LK){const on=(S.charmOn||[]).slice(0,2),M=(c,x,y,sc)=>`<g transform="translate(${(x-30*sc).toFixed(1)} ${(y-44*sc).toFixed(1)}) scale(${sc})">${charmSvg(c.g,60,c.n).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"").replace(/<path d="M30 2 v12"[^>]*\/><circle cx="30" cy="16" r="3"[^>]*\/>/,"")}</g>`;
   on.forEach((n,i)=>{const c=S.charms.find(x=>x.n===n);if(!c)return;
    if(i===0)s+=`<path d="M${100-sh+8} 86 Q100 104 ${100+sh-8} 86" stroke="${GOLD}" stroke-width="1.5" fill="none"/>`+M(c,100,101,.27);
-   if(i===1)s+=`<path d="M${100-sh-14} 100 l14 -3" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>`+M(c,100-sh-8,104,.22);
-   if(i===2)s+=`<path d="M${100+sh} 97 l14 3" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>`+M(c,100+sh+8,104,.22);
-   if(i===3)s+=M(c,100,134,.24)})}
+   if(i===1)s+=M(c,100,132,.25)})}
  s+=`<circle cx="100" cy="54" r="19" fill="${sk}" ${O}/>`;
  s+=LK&&LK.fem?`<path d="M80 56 Q79 32 100 32 Q121 32 120 56 Q113 42 100 42 Q87 42 80 56Z" fill="${K}"/><circle cx="100" cy="28" r="8" fill="${K}"/><path d="M118 50 Q126 80 120 112" stroke="${K}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="100" cy="47" r="2.2" fill="${RED}"/>`:st>=1?`<path d="M81 52 Q82 33 100 33 Q118 33 119 52 Q112 42 100 42 Q88 42 81 52Z" fill="${K}"/><circle cx="100" cy="29" r="${st>=3?9:7}" fill="${K}"/>`:`<path d="M81 52 Q82 34 100 34 Q118 34 119 52 Q110 44 100 45 Q90 44 81 52Z" fill="${K}"/>`;
  s+=`<path d="M91 56 q3 2.5 6 0M103 56 q3 2.5 6 0" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -1887,7 +1885,8 @@ function taskIcs(it,hm,rep){const now=new Date(),stamp=now.toISOString().replace
  let d=td();const[h,m]=hm.split(":").map(Number);if(!rep&&(h*60+m)<now.getHours()*60+now.getMinutes())d=addD(d,1);
  const sum=E(`${progT(it.t)} · ${P.name}`),desc=E(`${it.m||10} min with ${P.hero}. Open Abhyasa to tick it off.`);
  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Abhyasa//Task//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",`UID:abhyasa-task-${it.id}-${now.getTime()}@abhyasa`,`DTSTAMP:${stamp}`,`DTSTART:${d.replace(/-/g,"")}T${hm.replace(":","")}00`,`DURATION:PT${Math.max(5,it.m||10)}M`,rep?"RRULE:FREQ=DAILY":"",`SUMMARY:${sum}`,`DESCRIPTION:${desc}`,`URL:${location.href.split("#")[0]}`,"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY",`DESCRIPTION:${sum}`,"END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n")}
-function taskLinks(it,x){const q=encodeURIComponent(`${progT(it.t)} ${({body:"exercise",flex:"stretch",music:"lesson",calm:"guided",learn:"how to",focus:"how to",making:"how to",art:"tutorial"}[it.pid]||"how to")}`);
+const LINKY=/squat|plank|push-?up|lunge|bridge|pose|asana|salutation|surya|stretch|yoga|mobility|pranayama|nadi|kapal|bhramari|chord|scale|strum|raga|sargam|rhythm|tabla|sketch|draw|shading|calligraph|knot|fold|origami|juggl|handstand|crow|lotus|mudra/i;
+function taskLinks(it,x){if(!x||x.tool||!LINKY.test(progT(it.t)+" "+(x.g||[]).join(" ")))return"";const q=encodeURIComponent(`${progT(it.t)} ${({body:"exercise",flex:"stretch",music:"lesson",calm:"guided",learn:"how to",focus:"how to",making:"how to",art:"tutorial"}[it.pid]||"how to")}`);
  if(it.kind==="anchor"||it.kind==="own")return"";const L=[[`https://www.youtube.com/results?search_query=${q}`,"Watch how","yt"]];
  if(x&&x.songs)L.push([`https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodeURIComponent(progT(it.t))}`,"Chords","note"]);
  return `<div class="tlinks">${L.map(([u,l,k])=>`<a class="tlk" href="${u}" target="_blank" rel="noopener">${k==="yt"?`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="currentColor"/><path d="M10 9.2l5 2.8-5 2.8z" fill="var(--surface)"/></svg>`:ic("music")}<span>${l}</span></a>`).join("")}</div>`}
@@ -2176,7 +2175,7 @@ document.addEventListener("click",e=>{
  if(d.pcheck!==undefined){S.partner=S.partner||{n:"",st:"f",sk:0,cl:0};pCheckSheet(0,[]);return}
  if(d.pans){const[i,v,pr]=d.pans.split(":");const a=pr?pr.split(",").map(Number):[];a.push(+v);pCheckSheet(+i+1,a);return}
  if(d.cpick){toast(S.charms.length?"Tap a charm below to wear it":"No charms yet. Close your day to send your companion out.");return}
- if(d.ceq){const n=d.ceq,L=S.charmOn=S.charmOn||[],i=L.indexOf(n);if(i>=0)L.splice(i,1);else{if(L.length>=4){toast("All 4 places are taken. Take one off first.");return}L.push(n)}save();render();toast(i>=0?"Charm taken off":"Now worn on your hero");return}
+ if(d.ceq){const n=d.ceq,L=S.charmOn=S.charmOn||[],i=L.indexOf(n);if(i>=0)L.splice(i,1);else{if(L.length>=2){toast("Both places are taken. Take one off first.");return}L.push(n)}save();render();toast(i>=0?"Charm taken off":"Now worn on your hero");return}
  if(d.pmode){S.partner=S.partner||{n:"",st:"f",sk:0,cl:0};S.partner.mode=d.pmode;save();render();return}
  if(d.pset){const[k,v]=d.pset.split(":");const nm=$("#pname");S.partner.n=nm?nm.value.trim().slice(0,24):S.partner.n;S.partner[k]=k==="st"?v:+v;save();partnerSheet();return}
  if(d.pdone){const nm=$("#pname");if(nm)S.partner.n=nm.value.trim().slice(0,24);save();closeLayer();render();return}

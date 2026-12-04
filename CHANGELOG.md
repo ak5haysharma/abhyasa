@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.55.1 · 04.12.2026
+- Fix calendar layout. Wear 2 charms: neck and belt. 'Watch how' only on technique tasks.
+
 ## 1.55.0 · 04.12.2026
 - Cleaner task pop-ups with step lines and 'Watch how' links. Charms on the Hero screen, worn as amulets. Partner: your values and a monthly together check. New tab bar.
 
