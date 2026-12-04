@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.56.0 · 04.12.2026
+- Calmer pop-ups, icon check-in, compact path view, shorter morning cards, streak inside the charm, settings as tiles, a 3-card 'how it works'.
+
 ## 1.55.1 · 04.12.2026
 - Fix calendar layout. Wear 2 charms: neck and belt. 'Watch how' only on technique tasks.
 
